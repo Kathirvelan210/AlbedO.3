@@ -1,0 +1,10 @@
+# AlbedO.3 — ads.txt Placeholder
+# ----------------------------------------------------
+# This file is prepared for Google AdSense integration.
+# Once our publisher account is approved and an official publisher ID is assigned,
+# replace this text with the authorized publisher lines.
+#
+# Expected Format:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+#
+# WARNING: Do NOT insert fake or fictional pub-IDs here.
