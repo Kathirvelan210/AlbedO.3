@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Clock, Clipboard, RefreshCw, Play, Pause } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function UnixTimestamp() {
   const tool = TOOLS.find(t => t.id === 'unix-timestamp-converter');
@@ -94,8 +95,40 @@ export default function UnixTimestamp() {
     handleDateConvert();
   }, [dateYear, dateMonth, dateDay, dateHour, dateMin, dateSec]);
 
+  const lastTrackedEpoch = useRef('');
+  const lastTrackedDate = useRef('');
+
+  useEffect(() => {
+    lastTrackedEpoch.current = epochInput;
+    lastTrackedDate.current = `${dateYear}-${dateMonth}-${dateDay}-${dateHour}-${dateMin}-${dateSec}`;
+  }, []);
+
+  useEffect(() => {
+    if (!epochResult.local || epochError) return;
+    if (epochInput === lastTrackedEpoch.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'unix-timestamp-converter', action: 'epoch_to_date' });
+      lastTrackedEpoch.current = epochInput;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [epochInput, epochResult, epochError]);
+
+  useEffect(() => {
+    if (!dateResult.s) return;
+    const dateString = `${dateYear}-${dateMonth}-${dateDay}-${dateHour}-${dateMin}-${dateSec}`;
+    if (dateString === lastTrackedDate.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'unix-timestamp-converter', action: 'date_to_epoch' });
+      lastTrackedDate.current = dateString;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [dateYear, dateMonth, dateDay, dateHour, dateMin, dateSec, dateResult]);
+
   // Utility copy functions
   const copyText = (text, fieldName) => {
+    trackEvent('copy', { tool_id: 'unix-timestamp-converter', action: 'copy', field: fieldName });
     navigator.clipboard.writeText(text);
     if (fieldName === 'live') {
       setClockCopied(true);
@@ -109,25 +142,35 @@ export default function UnixTimestamp() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Timestamp conversions are calculated locally using native Date prototype methods inside your browser session."
-      howItWorks="The Unix epoch counts the elapsed seconds since January 1, 1970 00:00:00 UTC (excluding leap seconds). We parse this using standard JavaScript `Date` constructor timestamps (which count milliseconds)."
+      intro="The AlbedO Forge Unix Timestamp Converter is a robust browser-based utility designed to translate raw Unix epoch timestamps into readable date-time formats and vice versa. Unix time is the backbone of timekeeping in computing systems, counting the number of seconds that have elapsed since January 1, 1970 (UTC). This tool serves developers, system administrators, and database engineers by providing live local and UTC time ticks, instant conversion between seconds or milliseconds, and an interactive date-time picker. Everything runs fully client-side inside your browser, making it ideal for checking log records, setting up API session expirations, and debugging databases securely."
+      explanation={{
+        title: "What is a Unix Timestamp?",
+        content: "A Unix timestamp (also known as Epoch time or POSIX time) is a system for describing a point in time, defined as the number of seconds that have elapsed since 00:00:00 Coordinated Universal Time (UTC), Thursday, 1 January 1970, minus leap seconds. It is widely used in Unix-like operating systems, database engines, and web applications because representing date and time as a single integer makes sorting, mathematical intervals, and database indexes much simpler. While standard Unix timestamps count in seconds (typically a 10-digit number), JavaScript and modern APIs often measure time in milliseconds (a 13-digit number) for greater precision."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All date conversions and live clock updates are calculated locally in your browser sandbox using native browser APIs."
+      howItWorks="This tool parses numeric input using JavaScript's native Date object API. If seconds are selected, it multiplies the value by 1000 to convert to milliseconds before constructing the Date. Conversely, when creating a date from individual year, month, day selectors, it uses the local timezone constructor and divides the resulting millisecond value by 1000 to output standard Unix epoch seconds."
       howToUse={[
-        { title: "Monitor Live Time", desc: "View active epoch clock counts, pause ticker feeds, or click to copy current counts." },
-        { title: "Convert Epoch to Date", desc: "Enter a number, select whether it represents seconds or milliseconds, and inspect local/UTC formats." },
-        { title: "Convert Date to Epoch", desc: "Use the dropdowns to construct a date and instantly export seconds/milliseconds counts." }
+        { title: "Monitor Live Epoch Time", desc: "View the real-time ticking epoch clock. You can pause the live clock, copy the current count, or reset it at any time." },
+        { title: "Convert Epoch to Date", desc: "Enter a 10-digit (seconds) or 13-digit (milliseconds) timestamp into the converter. Select the unit to see the instant GMT/UTC and local time formats." },
+        { title: "Convert Date to Epoch", desc: "Use the interactive year, month, day, and time dropdowns or the calendar input to construct a custom date, and copy the resulting epoch output." }
       ]}
       examples={[
-        { name: "Debugging Log Timestamps", desc: "Paste numbers like 1782384000 to identify which log entries match developer shift patterns." },
-        { name: "Setting API Token Expiry", desc: "Use the Date picker to select next week, copy the epoch seconds result, and place it in JWT headers." }
+        { name: "API Expiry Validation", desc: "Generate epoch timestamps to configure JSON Web Token (JWT) claims like 'exp' (expiration time) or 'nbf' (not before)." },
+        { name: "Parsing Database Log Files", desc: "Paste numeric timestamps extracted from error logs or database queries (such as MySQL or PostgreSQL) to understand exactly when events occurred in local time." },
+        { name: "Scheduling Cron Jobs", desc: "Calculate the exact epoch time target for scheduling delayed tasks, queues, or background tasks." },
+        { name: "Testing Boundary Conditions", desc: "Generate specific timestamps (such as leap years or UTC edge cases) to test date-handling routines in your application logic." }
       ]}
       commonMistakes={[
         { title: "Seconds vs Milliseconds", desc: "Mixing units. Milliseconds have 13 digits (e.g. 1700000000000) whereas seconds have 10 digits (e.g. 1700000000)." },
         { title: "Timezone Offsets", desc: "Assuming local time is UTC. Standard systems evaluate epochs relative to Greenwich Mean Time (GMT)." }
       ]}
       faq={[
-        { q: "What is the Year 2038 problem?", a: "Systems storing seconds as signed 32-bit integers will overflow on January 19, 2038. JavaScript uses 64-bit float numbers, avoiding this limitation." },
-        { q: "Do Unix timestamps support leap seconds?", a: "No. The Unix time standard ignores leap seconds, resulting in a slightly drifted time offset over decades." }
+        { q: "What is the difference between Unix time in seconds and milliseconds?", a: "Standard Unix time is measured in seconds (10 digits). However, many modern programming environments (like JavaScript and Java) use milliseconds (13 digits) to provide millisecond-level precision. Our tool supports both formats." },
+        { q: "What timezone does the converter use?", a: "The converter simultaneously displays dates in Coordinated Universal Time (UTC) / Greenwich Mean Time (GMT) and your browser's local time zone, determined automatically by your operating system settings." },
+        { q: "How are leap seconds handled in Unix time?", a: "Unix time is not a linear representation of time; it ignores leap seconds. When a leap second is added, the Unix clock repeats the last second of the day, causing a minor deviation from actual Earth rotation time." },
+        { q: "What is the Year 2038 problem?", a: "Older systems store Unix time as a signed 32-bit integer, which will overflow on January 19, 2038, reverting to 1901. Modern systems and JavaScript solve this by storing time as 64-bit floating-point numbers, preventing issues for billions of years." }
       ]}
+      relatedTools={['json-formatter', 'base64-converter', 'uuid-generator']}
     >
       <div className="space-y-8">
         

@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Scale, Clipboard, ArrowLeftRight } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 const CATEGORIES = {
   length: {
@@ -130,7 +131,25 @@ export default function UnitConverter() {
     runConversion();
   }, [inputValue, fromUnit, toUnit, activeCat]);
 
+  const lastTrackedInput = useRef('');
+  useEffect(() => {
+    lastTrackedInput.current = `${inputValue}-${fromUnit}-${toUnit}-${activeCat}`;
+  }, []);
+
+  useEffect(() => {
+    if (!result) return;
+    const inputString = `${inputValue}-${fromUnit}-${toUnit}-${activeCat}`;
+    if (inputString === lastTrackedInput.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'unit-converter', action: 'convert', category: activeCat });
+      lastTrackedInput.current = inputString;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [inputValue, fromUnit, toUnit, activeCat, result]);
+
   const handleCopy = () => {
+    trackEvent('copy', { tool_id: 'unit-converter', action: 'copy' });
     navigator.clipboard.writeText(result.toString());
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -145,22 +164,35 @@ export default function UnitConverter() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Conversions are computed locally in client-side math routines in real-time."
-      howItWorks="We load metric standard baseline factors. For non-linear categories (like temperature), offset equations (C * 9/5 + 32) run to calculate final values."
+      intro="The AlbedO Forge Unit Converter is a comprehensive and offline-ready measurement conversion utility. Converting between imperial and metric systems is a frequent necessity across web design, data engineering, logistics, and scientific calculations. This tool is built to handle multiple key categories of measurements including Length, Weight, Temperature, Area, and Data Storage. By simply typing in a value and choosing your source and target units, you can instantly see the converted result, alongside a reference grid showing how that value translates across all other units in that category simultaneously. Since it operates entirely locally on your processor, it provides instant results without network delays."
+      explanation={{
+        title: "Understanding Measurement Systems and Unit Conversions",
+        content: "Global measurements are divided into two main systems: the Metric System (SI), used by most of the world (meters, kilograms, Celsius), and the Imperial System, used primarily in the United States (inches, pounds, Fahrenheit). Unit conversions are calculated using multiplication or division by fixed conversion factors (such as multiplying inches by 2.54 to get centimeters). However, some conversions are non-linear, like Temperature, which requires offsets to align different scaling points (Celsius and Fahrenheit). In digital spaces, Data Storage conversions are calculated using binary scales (factors of 1024) rather than decimal scales (factors of 1000) because computer systems measure memory units in powers of two."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All mathematical unit conversions are processed locally, ensuring full privacy."
+      howItWorks="This tool works by defining base units for each category (e.g. meters for Length, grams for Weight). The tool multiplies the input value by the source unit's scale factor to convert it to the base unit, and then divides it by the target unit's scale factor. For Temperature, it applies standard algebraic equations: (C * 9/5) + 32 for Celsius to Fahrenheit, and adds/subtracts offsets of 273.15 for Kelvin."
       howToUse={[
-        { title: "Choose Category", desc: "Select Length, Weight, Temperature, or Data Storage tabs at the top." },
-        { title: "Input values", desc: "Enter your starting number, select your source unit, and your destination unit." },
-        { title: "Read Conversion Table", desc: "Inspect the results grid below to see your value converted to all other units simultaneously." }
+        { title: "Select a Category", desc: "Choose the target category at the top tabs: Length, Weight, Temperature, Area, or Data Storage." },
+        { title: "Input the Value", desc: "Enter the number you want to convert in the 'Value to Convert' field." },
+        { title: "Choose Units", desc: "Select your starting 'From' unit and your target 'To' unit from the dropdown lists." },
+        { title: "Read Results", desc: "Observe the computed result in the primary box, and check the grid below to see the value converted to all other units simultaneously." }
       ]}
       examples={[
-        { name: "Converting bytes to GB", desc: "Choose Data Storage, input 5000000 Bytes to quickly check how many Megabytes or Gigabytes it contains." }
+        { name: "Digital Assets Sizing", desc: "Convert massive file sizes in Bytes or Kilobytes to Gigabytes (GB) to configure upload limitations on web forms." },
+        { name: "Global E-commerce Logistics", desc: "Convert product weights from Kilograms (kg) to Pounds (lbs) to fill out international shipping declarations." },
+        { name: "Software Environment Configs", desc: "Convert local temperature values between Celsius and Fahrenheit to verify heating and ventilation system test scripts." },
+        { name: "Layout Construction Dimensions", desc: "Translate inches and feet to centimeters and meters to align physical materials with digital models." }
       ]}
       commonMistakes={[
         { title: "Incorrect factor standards", desc: "Mixing binary bits (1024 bytes/KB) and decimal formats (1000 bytes/KB). Our calculator maps to standard binary factor bounds (1024) for Data Storage." }
       ]}
       faq={[
-        { q: "Do you support metric to imperial?", a: "Yes. Our length and weight tools seamlessly convert metric units (like meters and kilograms) to imperial units (like miles and pounds)." }
+        { q: "Why is 1 Kilobyte equal to 1024 Bytes in the calculator?", a: "Computers use binary logic, where storage is measured in powers of 2. Therefore, 1 KB is 2^10 (1024) Bytes. While some marketing standards use a factor of 1000, software systems and AlbedO Forge use the binary standard of 1024." },
+        { q: "How do I swap the 'From' and 'To' units quickly?", a: "Click the circular swap arrows button located between the 'From' and 'To' dropdown selectors to immediately reverse the conversion path." },
+        { q: "Does this tool work offline?", a: "Yes. Once the AlbedO Forge page is loaded, the entire unit conversion database and math logic run fully in your browser local memory, allowing you to use it without an internet connection." },
+        { q: "Are temperature conversions linear?", a: "No, temperature systems do not start at the same zero point. For example, 0 degrees Celsius is 32 degrees Fahrenheit. Therefore, temperature conversions require offset equations rather than simple multiplication factors." }
       ]}
+      relatedTools={['password-generator', 'date-difference-calculator', 'percentage-calculator']}
     >
       <div className="space-y-6">
         

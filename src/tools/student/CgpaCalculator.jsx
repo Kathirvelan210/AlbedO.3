@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { GraduationCap, Plus, Trash2, Calculator, Info, Check, RefreshCw } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 const SCALES = {
   scale10: {
@@ -110,6 +111,18 @@ export default function CgpaCalculator() {
     calculateCgpa();
   }, [semesters]);
 
+  const hasInteracted = useRef(false);
+  useEffect(() => {
+    if (!hasInteracted.current) {
+      hasInteracted.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'cgpa-calculator', action: 'calculate' });
+    }, 2000); // 2s debounce to allow adding/deleting multiple courses/semesters
+    return () => clearTimeout(timer);
+  }, [courses, semesters]);
+
   // Course Helpers
   const addCourse = () => {
     const defaultGradeVal = SCALES[scaleType].grades[0].value;
@@ -158,17 +171,23 @@ export default function CgpaCalculator() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Grade structures, credits, and GPA scores are computed locally in your web browser environment. No university information or scores are uploaded."
-      howItWorks="The GPA calculator performs a standard credit-weighted average. The grade points achieved are multiplied by their respective course credits to find the total points. This sum is then divided by the total sum of credit hours to yield your SGPA or CGPA."
+      intro="The AlbedO Forge GPA & CGPA Calculator is a powerful, offline-ready student utility designed to compute single-semester SGPA (Semester Grade Point Average) and aggregate cumulative CGPA (Cumulative Grade Point Average). Students across different schools, colleges, and international universities face varying grading policies. To simplify academic planning, this tool supports multiple grading scales, including the standard US 4.0 scale and the Indian 10.0 scale. Add custom course rows, define credit values, choose grades, and watch your aggregate statistics calculate instantly. It is the perfect helper for tracking your academic performance, planning semesters, and estimating target grades required for scholarships or graduation honors."
+      explanation={{
+        title: "How is CGPA Calculated?",
+        content: "CGPA represents the cumulative grade point average across multiple semesters. It is calculated by dividing the total weighted grade points earned across all semesters by the total sum of credit hours attempted. GPA systems are weighted, meaning that a course with higher credit values (such as a 4-credit engineering course) has a larger impact on your average than a lower-credit course (such as a 1-credit lab). To calculate SGPA for a single semester: multiply each course's grade points by its credit value, sum these weighted points, and divide by the total semester credits. For CGPA, combine the weighted grade points of all semesters and divide by the total cumulative credits."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All grades, credit hours, and calculated averages remain stored solely in your local browser sandbox."
+      howItWorks="The calculation uses a weighted average. Each grade corresponds to a numeric point (e.g., in a 10.0 scale, O=10, A+=9, etc.). The tool multiplies the grade points of each course by its credits, aggregates these values to get the Total Grade Points, and divides this sum by the Total Credits to yield the final GPA."
       howToUse={[
-        { title: "Select Mode", desc: "Choose between SGPA (Single Semester) or CGPA (Multi-semester cumulative) calculation." },
-        { title: "Configure Scale", desc: "Choose a 10.0 scale system (common in India) or a 4.0 system (common in the US)." },
-        { title: "Input Courses or Credits", desc: "Add rows for courses, enter credit weights, and select the grades you obtained." },
-        { title: "View Final Score", desc: "The weighted points and credits totals update in real-time at the bottom of your sheet." }
+        { title: "Select Calculator Mode", desc: "Choose SGPA to calculate a single term's score, or CGPA to calculate cumulative scores across multiple semesters." },
+        { title: "Choose Grading Scale", desc: "Toggle between the 10.0 scale (common in CBSE, Anna University, and other Indian systems) or the 4.0 scale (standard US university systems)." },
+        { title: "Add Courses and Credits", desc: "Enter course names, input credit values (decimal or integer), and select the letter grades you received." },
+        { title: "Review Live Output", desc: "Observe the aggregate credit totals, grade points, and final GPA update automatically in the summary banner." }
       ]}
       examples={[
         { name: "Anna University Engineering GPA", desc: "Use the 10.0 scale, input credits (typically 3 or 4 per subject) along with letter grades like O, A+, A, etc., to find your term GPA." },
-        { name: "US Credit Hours Calculation", desc: "Select the 4.0 scale, enter credit weights (e.g. 3.0 or 4.0 hours) along with grades (e.g., A-, B) to evaluate college transcript GPA." }
+        { name: "US University GPA", desc: "Select the 4.0 scale, enter credit weights (e.g., 3.0 or 4.0 hours) along with grades (A-, B+, C) to evaluate a college transcript GPA." },
+        { name: "Scholarship Planning", desc: "Input your actual grades for completed courses, then test hypothetical grades for current classes to see if you will meet the minimum GPA requirements." }
       ]}
       commonMistakes={[
         { title: "Incorrect Credit Allocations", desc: "Putting incorrect course weights. In a credit-weighted system, an 'O' grade in a 4-credit course counts twice as much as in a 2-credit course." },
@@ -176,9 +195,12 @@ export default function CgpaCalculator() {
         { title: "Ignoring Local Scale Variances", desc: "Some institutions use custom formulas (e.g., subtracting or adding points). Always cross-reference with your official college prospectus." }
       ]}
       faq={[
-        { q: "How do I convert CGPA to percentage?", a: "Formulae vary widely. For Anna University/AICTE, a common formula is (CGPA - 0.75) * 10 or simply CGPA * 9.5. Check your specific university transcript back-page." },
-        { q: "Can I enter decimal credits?", a: "Yes. Our credit inputs accept floating numbers like 1.5, 2.5, or 3.5 credits, handling vocational lab structures smoothly." }
+        { q: "What is the difference between SGPA and CGPA?", a: "SGPA (Semester Grade Point Average) measures your performance in a single semester. CGPA (Cumulative Grade Point Average) is the combined average of all your SGPAs across all semesters attended so far." },
+        { q: "How do I convert CGPA to a percentage?", a: "Conversion formulas depend on your institution. In many Indian universities under AICTE, a standard formula is (CGPA - 0.75) * 10. In others, it is simply CGPA * 9.5. Check the back of your official marksheet." },
+        { q: "Can I enter decimal credits?", a: "Yes. The calculator accepts decimal values (e.g., 1.5, 3.5, or 4.5 credits) to support vocational labs, internships, and seminars." },
+        { q: "How do I calculate CGPA if I only have SGPAs?", a: "To calculate CGPA using semester SGPAs, you must weight each semester's SGPA by the total credits taken in that semester, add the weighted points, and divide by the total cumulative credits." }
       ]}
+      relatedTools={['attendance-calculator', 'roadmap-generator']}
     >
       <div className="space-y-6">
         

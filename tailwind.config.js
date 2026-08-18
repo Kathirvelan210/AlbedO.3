@@ -19,7 +19,7 @@ export default {
           700: '#334155',
           800: '#475569',
           900: '#64748b',
-          accent: '#2563eb', // AlbedO.3 vibrant accent blue
+          accent: '#2563eb', // AlbedO Forge vibrant accent blue
           accentHover: '#1d4ed8',
         },
       },

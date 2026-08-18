@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Map, Lightbulb, Compass, Award, Clipboard, ChevronRight } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 const ROADMAPS = {
   frontend: {
@@ -93,7 +94,24 @@ export default function RoadmapGenerator() {
     compileProjects();
   }, [tech, complexity]);
 
+  const lastTrackedInput = useRef('');
+  useEffect(() => {
+    lastTrackedInput.current = mode === 'roadmap' ? role : `${tech}-${complexity}`;
+  }, []);
+
+  useEffect(() => {
+    const inputString = mode === 'roadmap' ? role : `${tech}-${complexity}`;
+    if (inputString === lastTrackedInput.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'roadmap-generator', action: mode, selection: inputString });
+      lastTrackedInput.current = inputString;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [role, tech, complexity, mode]);
+
   const handleCopy = () => {
+    trackEvent('copy', { tool_id: 'roadmap-generator', action: 'copy', mode });
     let copyText = '';
     if (mode === 'roadmap') {
       copyText = `${activeRoadmap.title} (Duration: ${activeRoadmap.duration})\n` + 
@@ -110,22 +128,34 @@ export default function RoadmapGenerator() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Roadmap settings and project selection parameters are computed client-side without logging user profiles."
-      howItWorks="We load curated structural database paths. Selecting role toggles filters standard path requirements, duration limits, and project briefs."
+      intro="The AlbedO Forge Project Idea & Roadmap Generator is an interactive planning utility designed to guide self-taught developers, engineering students, and career changers. Establishing a structured learning path is one of the hardest challenges when learning to code. This tool solves this by providing curated, step-by-step career roadmaps for Frontend, Backend, and DevOps disciplines, estimating total duration, and outlining core concepts. Additionally, the tool features a project generator that delivers complete coding briefs (simple and challenging) for React and Python stack configurations, detailing features, recommended tech stacks, and primary learning goals. Use it to map your syllabus, build a portfolio, and transition into professional engineering roles."
+      explanation={{
+        title: "How to Navigate Developer Roadmaps and Portfolios",
+        content: "Modern software development is vast, and attempting to learn everything at once leads to cognitive overload. A roadmap operates by decomposing complex technical roles into distinct skill blocks: markup/styling, logic, packages/frameworks, tooling, and systems deployment. To make the roadmap actionable, you should build hands-on projects at each milestone. When choosing portfolio projects, developers should aim for a mix of simple starter projects (to cement core API controls) and complex, challenging applications (to learn system architecture, data flow state synchronization, error handling, and asynchronous API communication). This combination demonstrates both foundational skills and system-level engineering capabilities."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All roadmaps and project outlines are rendered locally from browser-side templates."
+      howItWorks="This utility stores static data models for curriculum steps and project definitions. It uses client-side state hooks to switch between different lists (Frontend, Backend, DevOps roadmaps or React/Python projects) based on your selected dropdown values, compiling text fields dynamically for copying or inspection."
       howToUse={[
-        { title: "Choose Mode", desc: "Select 'Roadmap Planner' or 'Project Ideas' from the toggle bar." },
-        { title: "Set Filters", desc: "Select roles (Frontend, Backend, DevOps) or Stack/Complexity combinations." },
-        { title: "Review guidelines", desc: "Read course steps or review project scopes. Copy lists to clipboard." }
+        { title: "Select Mode", desc: "Toggle between 'Developer Roadmap Planner' to view curriculum tracks or 'Project Idea Generator' to browse portfolio briefs." },
+        { title: "Apply Target Filters", desc: "Select roles (Frontend, Backend, DevOps) for curriculum steps, or choose technology stack and complexity (Simple, Challenging) for project briefs." },
+        { title: "Follow Milestones", desc: "Review duration projections, study step-by-step learning modules, and understand primary learning objectives." },
+        { title: "Copy Briefs", desc: "Click the 'Copy' buttons to copy the full formatted text outlines directly to your notes or local workspaces." }
       ]}
       examples={[
-        { name: "Frontend Study Plan", desc: "Select Frontend Developer and review the 6-month outline mapping HTML to Git build flows." }
+        { name: "6-Month Frontend Plan", desc: "Select Frontend Developer and review the step-by-step track mapping HTML, CSS, JavaScript, React, Tailwind CSS, and version control tools." },
+        { name: "React Portfolio Generation", desc: "Toggle to Project Ideas, select React and Challenging complexity to get detailed guidelines for building a sandboxed offline compiler or markdown editor." },
+        { name: "DevOps Orchestration Guide", desc: "Browse the DevOps Roadmap to map out concepts like containerization (Docker), orchestration (Kubernetes), CI/CD pipelines, and cloud computing providers." }
       ]}
       commonMistakes={[
         { title: "Treating roadmaps as rules", desc: "Trying to learn everything at once. Use roadmaps as a flexible outline rather than strict sequential steps." }
       ]}
       faq={[
-        { q: "Are these roadmaps certified?", a: "These outlines represent standard industry setups compiled by lead engineers. They do not grant degree credits." }
+        { q: "Are these roadmaps accredited?", a: "No. These outlines represent standard modern developer setups curated by professional engineers. They serve as reference paths rather than university degree structures." },
+        { q: "Can I customize the roadmaps?", a: "Currently, the roadmaps display pre-configured industry tracks. You can copy the text to your local notes to customize the roadmap, add specific tasks, or edit modules." },
+        { q: "What complexity level should I choose?", a: "If you are a beginner, start with 'Simple / Starter' projects to build confidence. If you want to build projects for your portfolio or job applications, choose 'Challenging' to show deep system knowledge." },
+        { q: "Is this tool AI-powered?", a: "No, these plans and project briefs are written by experienced software engineers to ensure high-quality, practical learning goals, avoiding hallucinated recommendations." }
       ]}
+      relatedTools={['cgpa-calculator', 'attendance-calculator']}
     >
       <div className="space-y-6">
         
@@ -275,7 +305,7 @@ export default function RoadmapGenerator() {
         {/* Placing Disclaimer */}
         <div className="p-4 rounded-lg bg-gray-150/40 dark:bg-gray-900/40 text-gray-500 dark:text-gray-450 border border-gray-250 dark:border-gray-800 text-xs">
           <p className="leading-relaxed">
-            <span className="font-bold">Growth Disclaimer:</span> Career roadmaps, durations, and project suggestions compiled on AlbedO.3 serve as educational indicators. We make no guarantee of placements, employment opportunities, salary tiers, or certification verification.
+            <span className="font-bold">Growth Disclaimer:</span> Career roadmaps, durations, and project suggestions compiled on AlbedO Forge serve as educational indicators. We make no guarantee of placements, employment opportunities, salary tiers, or certification verification.
           </p>
         </div>
 

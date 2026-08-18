@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Percent, Clipboard } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function PercentageCalculator() {
   const tool = TOOLS.find(t => t.id === 'percentage-calculator');
@@ -62,7 +63,54 @@ export default function PercentageCalculator() {
     }
   }, [c3X, c3Y]);
 
+  const lastTrackedC1 = useRef('');
+  const lastTrackedC2 = useRef('');
+  const lastTrackedC3 = useRef('');
+
+  useEffect(() => {
+    lastTrackedC1.current = `${c1X}-${c1Y}`;
+    lastTrackedC2.current = `${c2X}-${c2Y}`;
+    lastTrackedC3.current = `${c3X}-${c3Y}`;
+  }, []);
+
+  useEffect(() => {
+    if (!c1Res) return;
+    const inputC1 = `${c1X}-${c1Y}`;
+    if (inputC1 === lastTrackedC1.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'percentage-calculator', action: 'calculate_percentage_of_value' });
+      lastTrackedC1.current = inputC1;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [c1X, c1Y, c1Res]);
+
+  useEffect(() => {
+    if (!c2Res) return;
+    const inputC2 = `${c2X}-${c2Y}`;
+    if (inputC2 === lastTrackedC2.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'percentage-calculator', action: 'calculate_value_percentage_of_total' });
+      lastTrackedC2.current = inputC2;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [c2X, c2Y, c2Res]);
+
+  useEffect(() => {
+    if (!c3Res.value) return;
+    const inputC3 = `${c3X}-${c3Y}`;
+    if (inputC3 === lastTrackedC3.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'percentage-calculator', action: 'calculate_percentage_change' });
+      lastTrackedC3.current = inputC3;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [c3X, c3Y, c3Res]);
+
   const handleCopy = (text, idx) => {
+    trackEvent('copy', { tool_id: 'percentage-calculator', action: 'copy', calculator_index: idx });
     navigator.clipboard.writeText(text);
     if (idx === 1) {
       setC1Copied(true);
@@ -79,23 +127,33 @@ export default function PercentageCalculator() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Percentages are calculated locally in your browser memory thread."
-      howItWorks="We execute basic algebraic ratio operations. For percentage increases, the difference is divided by the starting baseline value and scaled by 100."
+      intro="The AlbedO Forge Percentage Calculator is a versatile, offline-ready mathematical utility designed to solve common percentage calculations instantly. Percentages are utilized daily in business bookkeeping, sales tax evaluation, shopping discount comparison, financial investment analysis, and academic statistics. Rather than forcing you to remember distinct algebraic formulas, this tool provides three user-friendly sub-calculators: finding the percentage of a value (e.g. what is 15% of 80?), determining the ratio percentage between two numbers (e.g. what percent is 24 of 96?), and calculating the percentage of increase or decrease (e.g. calculating price drops or stock growth). All calculations occur inside your browser instantly."
+      explanation={{
+        title: "Understanding Percentage Calculations and Formulas",
+        content: "The term percentage originates from the Latin 'per centum', meaning 'by the hundred'. It represents a fraction or ratio relative to a whole of 100. The three formulas used by our sub-calculators are:\n1. Simple Percentage: Value = (X / 100) * Y. This calculates a specific portion of a total.\n2. Percentage Ratio: Percentage = (X / Y) * 100. This calculates what portion of a whole a single value represents.\n3. Percentage Increase/Decrease: Change = ((Final - Initial) / Initial) * 100. If the output is positive, it represents an increase; if negative, it represents a decrease."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All mathematical operations run locally, ensuring full privacy."
+      howItWorks="The calculator runs basic algebraic formulas. For simple percentage, it divides the percent by 100 and multiplies by the total. For ratios, it divides the numerator by the denominator and multiplies by 100. For growth/decay, it computes the absolute difference, divides by the initial number, and multiplies by 100, checking for division by zero."
       howToUse={[
-        { title: "Choose Calculator", desc: "Select which math formula matches your question." },
-        { title: "Input values", desc: "Enter your variables. Result values compile automatically." },
-        { title: "Copy outputs", desc: "Use the Clipboard icon to copy target numbers." }
+        { title: "Select a Formula", desc: "Choose from the three sub-calculator boxes depending on the type of percentage problem you want to solve." },
+        { title: "Enter Your Values", desc: "Input your numbers into the specified fields (X and Y). The results will compute in real-time as you type." },
+        { title: "Copy Results", desc: "Click the clipboard icon next to the result field to copy the calculated output directly to your clipboard." }
       ]}
       examples={[
-        { name: "Sales Tax calculation", desc: "Input 8% as X and $50 as Y to find the sales tax amount." },
-        { name: "Discount percentages", desc: "If a coat drops from $120 to $90, input 120 as starting and 90 as final to verify it represents a 25% discount." }
+        { name: "Calculating Sales Tax or Tips", desc: "To calculate a 15% tip on a $60 bill, input 15 as X and 60 as Y in the first sub-calculator to find the result ($9.00)." },
+        { name: "Calculating Store Discounts", desc: "If a $120 item drops to $90, input 120 as the initial value and 90 as the final value in the third sub-calculator to see that it represents a 25% decrease (discount)." },
+        { name: "Academic Grade Performance", desc: "To find your score percentage if you got 45 marks out of 60, input 45 as X and 60 as Y in the second sub-calculator to calculate a 75% score." }
       ]}
       commonMistakes={[
         { title: "Zero bases", desc: "Using 0 as the starting denominator value. Dividing by zero is undefined, yielding error outputs." }
       ]}
       faq={[
-        { q: "What decimals rounding rules exist?", a: "Results display up to 4 decimal places, stripping trailing zeros for clean outputs." }
+        { q: "What happens if I divide by zero?", a: "If you input 0 as the starting denominator value, the result is mathematically undefined. The calculator will display '0' or prevent calculations to avoid errors." },
+        { q: "How many decimal places are displayed?", a: "The results are calculated using standard float precision and formatted up to 4 decimal places. Trailing decimal zeros are stripped to keep numbers clean." },
+        { q: "Does this calculator save my entries?", a: "No. The values are held purely in React component state. Refreshing the browser tab resets the input fields to blank." },
+        { q: "Can I input negative numbers?", a: "Yes. The calculator supports negative numbers, which is useful for evaluating negative percentage growth or loss metrics in financial contexts." }
       ]}
+      relatedTools={['unit-converter', 'date-difference-calculator', 'password-generator']}
     >
       <div className="space-y-6">
         

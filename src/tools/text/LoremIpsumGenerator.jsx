@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Sparkles, Clipboard, Trash2 } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 const LOREM_WORDS = [
   'lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit',
@@ -95,8 +96,14 @@ export default function LoremIpsumGenerator() {
     generateLorem();
   }, [type, count, startWithLorem, wrapHtml]);
 
+  const handleGenerateFresh = () => {
+    trackEvent('tool_complete', { tool_id: 'lorem-ipsum-generator', action: 'generate' });
+    generateLorem();
+  };
+
   const handleCopy = () => {
     if (!result) return;
+    trackEvent('copy', { tool_id: 'lorem-ipsum-generator', action: 'copy' });
     navigator.clipboard.writeText(result);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -105,22 +112,34 @@ export default function LoremIpsumGenerator() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Lorem ipsum placeholders are compiled locally in memory."
-      howItWorks="We load a localized array containing standard latin vocabulary stems. Math algorithms select words at random and construct sentences and paragraphs based on average readability sentence lengths."
+      intro="The AlbedO Forge Lorem Ipsum Generator is a simple yet powerful design tool created for web developers, graphic designers, UI/UX engineers, and content layout editors. In the early stages of design, focusing on the visual layout rather than reading the copy is essential for objective feedback. This utility helps you generate clean, random placeholder text (also known as dummy text) formatted as paragraphs, sentences, or individual words. You can generate up to 100 items, toggle wrapping HTML paragraph tags (<p>) for direct markup pasting, and choose whether to start with the standard 'Lorem ipsum dolor sit amet' introductory phrase. Everything is calculated in browser memory instantly."
+      explanation={{
+        title: "What is Lorem Ipsum and Why is it Used?",
+        content: "Lorem Ipsum is standard placeholder text used in the publishing and graphic design industries to demonstrate the visual form of a document or typeface without relying on meaningful content. The text is derived from sections of Cicero's classical Latin literature, 'De Finibus Bonorum et Malorum' (The Extremes of Good and Evil), written in 45 BC, but scrambled to be completely nonsensical. Designers use Lorem Ipsum because it provides a relatively normal distribution of letters, word lengths, and sentence structures, making it look like readable English. This prevents clients or viewers from getting distracted by reading the draft copy instead of reviewing the visual layouts, grids, and typography of the design."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All text structures and paragraph builds are calculated locally in your browser memory."
+      howItWorks="This tool works by storing a dictionary array of standard scrambled Latin words. Based on your settings, it uses pseudo-random algorithms to construct sentences of varying lengths (averaging 8 to 15 words) and group sentences into paragraphs. If HTML formatting is enabled, it wraps each paragraph block inside <p> ... </p> elements."
       howToUse={[
-        { title: "Select Type", desc: "Choose whether to generate words, sentences, or paragraphs." },
-        { title: "Select Count", desc: "Input the desired quantity of items (up to 100)." },
-        { title: "Formatting Options", desc: "Toggle HTML paragraph tags (<p>) or initial standard placeholder phrases." }
+        { title: "Select Output Type", desc: "Choose whether you want to generate individual words, complete sentences, or fully formatted paragraphs." },
+        { title: "Define Quantity", desc: "Input the number of items you need (supports batches up to 100 items at a time)." },
+        { title: "Configure Format Settings", desc: "Toggle options to wrap paragraphs in HTML <p> tags or force the classic introductory phrase." },
+        { title: "Copy the Result", desc: "Click the Copy button to immediately save the generated placeholder text to your clipboard." }
       ]}
       examples={[
-        { name: "Mocking Web Content", desc: "Generate 5 paragraphs of wrapped HTML paragraphs to test CSS layouts on template pages." }
+        { name: "Web Template Layouts", desc: "Generate 5 paragraphs wrapped in HTML tags, then paste the output directly into your HTML/React templates to test padding, margins, and layout grids." },
+        { name: "Wireframe & UI Design Mockups", desc: "Generate short sentences to populate cards, mock alerts, navigation links, or user profiles in tools like Figma or Adobe XD." },
+        { name: "Typography Specimen Sheets", desc: "Generate a list of 50 words to test font rendering, letter-spacing, line-height, and general readability of a new font face." }
       ]}
       commonMistakes={[
         { title: "Over-sizing words", desc: "Generating 100 paragraphs might lead to visual text clutter. Keep test blocks concise." }
       ]}
       faq={[
-        { q: "Is this actual Latin?", a: "No. The terms mock Latin roots from Cicero's writings from 45 BC, but are scrambled to represent meaningless placeholders." }
+        { q: "Is Lorem Ipsum actual Latin?", a: "No. Although it uses words derived from Latin roots, the text is completely scrambled and has no coherent meaning. It is designed to be nonsensical placeholder text." },
+        { q: "Why not use English for placeholder text?", a: "If placeholder text is in readable English (e.g., 'This is a sample sentence'), readers will subconsciously focus on reading the sentences, distracting them from assessing the visual design, grid alignment, or typography." },
+        { q: "Can I generate HTML tags with the text?", a: "Yes, you can enable the 'HTML Paragraphs' option. This wraps each generated paragraph in standard <p> and </p> tags, making it ready to be pasted directly into code editors." },
+        { q: "What is the history of Lorem Ipsum?", a: "It was adapted from a treatise on the theory of ethics written by Cicero in 45 BC. A printer scrambled parts of it in the 1500s to make a type specimen book, and it has remained the industry standard ever since." }
       ]}
+      relatedTools={['word-counter', 'case-converter']}
     >
       <div className="space-y-6">
         
@@ -185,7 +204,7 @@ export default function LoremIpsumGenerator() {
           {/* Action buttons */}
           <div className="flex flex-col justify-end gap-3">
             <button
-              onClick={generateLorem}
+              onClick={handleGenerateFresh}
               className="btn-primary text-xs py-2.5 flex items-center justify-center gap-1.5"
             >
               <Sparkles className="w-4 h-4" /> Generate

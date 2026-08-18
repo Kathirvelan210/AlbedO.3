@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FileSpreadsheet, Clipboard, Download, Trash2, ArrowLeftRight, AlertCircle } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function CsvToJsonConverter() {
   const tool = TOOLS.find(t => t.id === 'csv-to-json-converter');
@@ -131,8 +132,25 @@ export default function CsvToJsonConverter() {
     handleConvert();
   }, [inputText, mode]);
 
+  const lastTrackedInput = useRef('');
+  useEffect(() => {
+    lastTrackedInput.current = inputText;
+  }, []);
+
+  useEffect(() => {
+    if (!outputText || errorMsg) return;
+    if (inputText === lastTrackedInput.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'csv-json-converter', action: mode });
+      lastTrackedInput.current = inputText;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [inputText, outputText, errorMsg, mode]);
+
   const handleCopy = () => {
     if (!outputText) return;
+    trackEvent('copy', { tool_id: 'csv-json-converter', action: 'copy' });
     navigator.clipboard.writeText(outputText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -141,11 +159,12 @@ export default function CsvToJsonConverter() {
   const handleDownload = () => {
     if (!outputText) return;
     const ext = mode === 'csv2json' ? 'json' : 'csv';
+    trackEvent('download', { tool_id: 'csv-json-converter', action: 'download', format: ext });
     const mime = mode === 'csv2json' ? 'application/json' : 'text/csv';
     const blob = new Blob([outputText], { type: `${mime};charset=utf-8` });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `albedo3-convert-${Date.now()}.${ext}`;
+    link.download = `albedoforge-convert-${Date.now()}.${ext}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -173,22 +192,34 @@ export default function CsvToJsonConverter() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="CSV sheets and JSON payloads are compiled inside browser variables locally."
-      howItWorks="For CSV targets, rows split by carriage returns, and columns map to header indices. Double quote blocks escape nested commas. For JSON targets, keys are extracted to compile the comma-separated sheet."
+      intro="The AlbedO Forge CSV to JSON & JSON to CSV Converter is an offline-ready file utility built for developers, database administrators, and spreadsheet operators. Managing datasets frequently involves converting flat tabular data like Comma-Separated Values (CSV) from Excel into structured JSON arrays for API use, or exporting raw JSON responses back into standard CSV tables for sorting in spreadsheet software. This tool supports bidirectional parsing, handles delimiters, auto-detects column headers, and validates syntax in real-time. Since all operations run locally in your browser sandbox, your proprietary business reports, financial sheets, and database backups are never sent to external servers."
+      explanation={{
+        title: "CSV vs. JSON: What is the Difference?",
+        content: "CSV (Comma-Separated Values) is a plain-text format used to store tabular data in a row-and-column layout, where each line represents a data record, and fields are separated by commas. It is the universal standard for spreadsheet software like Excel and Google Sheets. JSON (JavaScript Object Notation), conversely, is a lightweight, hierarchical data-interchange format structured in key-value pairs and arrays. JSON is the primary standard for modern web APIs, microservices, and databases because it supports complex, nested data structures that cannot be easily represented in flat, two-dimensional tables. Converting between them involves mapping tabular rows to JSON objects, using column headers as property keys."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All file conversions are processed locally inside your browser memory, keeping your documents private."
+      howItWorks="In CSV-to-JSON mode, the parser reads rows using newline delimiters, splits columns by your chosen separator (handling double-quoted values containing nested commas), and maps fields to keys from the header row. In JSON-to-CSV mode, it parses the input array, extracts all unique property names across all objects to create the header row, and appends comma-separated values for each record, escaping quotes."
       howToUse={[
-        { title: "Choose Mode", desc: "Select 'CSV to JSON' or 'JSON to CSV' from the toggle bar." },
-        { title: "Input Content", desc: "Paste raw spreadsheet CSV columns or JSON arrays, or load the sample template." },
-        { title: "Verify Output", desc: "Read conversion status. Copy to clipboard or download as files." }
+        { title: "Select Conversion Path", desc: "Use the toggle buttons at the top to choose between 'CSV to JSON' or 'JSON to CSV' mode." },
+        { title: "Input Source Data", desc: "Paste your raw CSV spreadsheet columns or standard JSON array list into the input panel, or click 'Load Sample' to test the interface." },
+        { title: "Configure Parsing Delimiters", desc: "For CSV inputs, select the delimiter character (Comma, Semicolon, or Tab) to match your region's spreadsheet settings." },
+        { title: "Export Converted Files", desc: "Copy the processed output to your clipboard, or click Download to save the result as a .json or .csv file." }
       ]}
       examples={[
-        { name: "Excel data parsing", desc: "Copy Excel columns, paste as CSV, and parse into JSON arrays to feed mock server testing." }
+        { name: "Importing Excel to Database", desc: "Copy cells directly from Microsoft Excel or Google Sheets, convert them to JSON arrays, and paste the output into databases like MongoDB or PostgreSQL." },
+        { name: "Exporting API Data to Spreadsheet", desc: "Paste a raw list of JSON user records returned by an API, convert it to CSV, and open the resulting file in Excel to perform sorting or plotting." },
+        { name: "Normalizing Configuration Sheets", desc: "Convert tabular localisation keys or system options sheets into flat JSON dictionaries for software translations." }
       ]}
       commonMistakes={[
         { title: "Unescaped Double Quotes", desc: "Forgetting to escape quotes in CSV lines. Ensure string columns containing commas use double quotes." }
       ]}
       faq={[
-        { q: "Does this handle large datasets?", a: "Yes, files up to 2MB (approximately 20,000 rows) are processed quickly in browser memory." }
+        { q: "Can I convert large CSV files?", a: "Yes, AlbedO Forge handles datasets up to 2MB (approx. 20,000 rows) smoothly in browser memory. For larger datasets, file parsing is supported but might trigger minor browser rendering lags." },
+        { q: "What delimiters does the CSV parser support?", a: "It supports Commas (,), Semicolons (;), and Tab characters (\\t). The parser will split fields based on the selected delimiter configuration." },
+        { q: "What happens if my JSON is not an array?", a: "The JSON-to-CSV converter requires a valid JSON array of objects. If you provide a single object, the tool wraps it in an array automatically, but nested arrays or non-object values will result in validation warnings." },
+        { q: "Does it support nested JSON objects?", a: "Converting nested JSON objects to a flat CSV format requires flattening properties (e.g. user.address.city). In V1, nested objects are stringified; advanced flattening will be introduced in subsequent updates." }
       ]}
+      relatedTools={['json-formatter', 'base64-converter', 'uuid-generator']}
     >
       <div className="space-y-6">
         

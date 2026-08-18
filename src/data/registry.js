@@ -1,4 +1,4 @@
-// Tool Registry - Single source of truth for all tools on AlbedO.3
+// Tool Registry - Single source of truth for all tools on AlbedO Forge
 
 export const CATEGORIES = {
   developer: {

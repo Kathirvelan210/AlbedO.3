@@ -33,9 +33,9 @@ export default function Footer() {
           {/* Logo & Description */}
           <div className="md:col-span-2 space-y-4">
             <Link to="/" className="flex items-center gap-2.5">
-              <img src={logo} alt="AlbedO.3 Logo" className="w-6 h-6 rounded object-cover" />
+              <img src={logo} alt="AlbedO Forge Logo" className="w-6 h-6 rounded object-cover" />
               <span className="font-bold text-lg tracking-tight text-gray-900 dark:text-white font-mono">
-                AlbedO<span className="text-blue-500 font-sans font-medium">.3</span>
+                AlbedO<span className="text-blue-500 font-sans font-medium"> Forge</span>
               </span>
             </Link>
             <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm">

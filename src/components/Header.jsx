@@ -22,9 +22,9 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
-          <img src={logo} alt="AlbedO.3 Logo" className="w-8 h-8 rounded-lg object-cover shadow-sm group-hover:scale-105 transition-transform" />
+          <img src={logo} alt="AlbedO Forge Logo" className="w-8 h-8 rounded-lg object-cover shadow-sm group-hover:scale-105 transition-transform" />
           <span className="font-extrabold text-xl tracking-tight text-gray-900 dark:text-white font-mono">
-            AlbedO<span className="text-blue-500 font-sans font-medium">.3</span>
+            AlbedO<span className="text-blue-500 font-sans font-medium"> Forge</span>
           </span>
         </Link>
 

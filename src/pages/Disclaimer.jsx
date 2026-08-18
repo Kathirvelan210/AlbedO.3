@@ -8,7 +8,7 @@ export default function Disclaimer() {
     <div className="max-w-3xl mx-auto space-y-8 py-6">
       <SEO 
         title="Disclaimer" 
-        description="Review the legal disclaimers of AlbedO.3. Understand code limitations, GPA calculator variances, and career roadmap predictions."
+        description="Review the legal disclaimers of AlbedO Forge. Understand code limitations, GPA calculator variances, and career roadmap predictions."
         keywords={['disclaimer', 'gpa disclaimer', 'career roadmap notice', 'as-is software warranty']}
       />
 
@@ -33,7 +33,7 @@ export default function Disclaimer() {
             GPA, SGPA, and CGPA formulas, rounding limits, credit weight distributions, and grade point bindings differ significantly between universities, state boards, and country systems. 
           </p>
           <p>
-            AlbedO.3 uses standard credit-weighted averages. We make no guarantee that outputs match your official university transcripts. Always verify scores with your academic registrar or program handbook.
+            AlbedO Forge uses standard credit-weighted averages. We make no guarantee that outputs match your official university transcripts. Always verify scores with your academic registrar or program handbook.
           </p>
         </section>
 

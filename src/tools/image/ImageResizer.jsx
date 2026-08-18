@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Image as ImageIcon, Download, Upload, RefreshCw, AlertCircle, CheckCircle } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function ImageResizer() {
   const tool = TOOLS.find(t => t.id === 'image-resizer');
@@ -122,6 +123,8 @@ export default function ImageResizer() {
           setResultSizeKb((blob.size / 1024).toFixed(1));
           setResultUrl(URL.createObjectURL(blob));
           setIsProcessing(false);
+          const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
+          trackEvent('tool_complete', { tool_id: 'image-resizer', action: 'resize', format: ext });
         }, format, q);
 
       } catch (err) {
@@ -134,12 +137,13 @@ export default function ImageResizer() {
 
   const handleDownload = () => {
     if (!resultUrl) return;
+    const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
+    trackEvent('download', { tool_id: 'image-resizer', action: 'download', format: ext });
     const link = document.createElement('a');
     link.href = resultUrl;
     
     // Ext file name
-    const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
-    link.download = `albedo3-resize-${Date.now()}.${ext}`;
+    link.download = `albedoforge-resize-${Date.now()}.${ext}`;
     
     document.body.appendChild(link);
     link.click();
@@ -165,23 +169,35 @@ export default function ImageResizer() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Images are processed entirely inside your local sandbox. File buffers are drawn onto offscreen HTML5 canvas objects in browser memory, and are never uploaded to any server."
-      howItWorks="We load image files into the browser's graphics rendering memory, drawing pixel grids onto Canvas nodes scaling dimensions. The `canvas.toBlob` API serializes pixels to selected compression formats."
+      intro="The AlbedO Forge Image Converter & Resizer is an advanced browser-based media editor designed to resize, compress, and convert images instantly. Heavy image files slow down website load times, consume excess storage space, and exceed attachment limits on emails and upload forms. This tool provides a professional client-side interface to modify width and height (with optional aspect ratio lock), scale images by percentage ratios, adjust compression quality, and convert between standard formats (PNG, JPG, WebP). Because it uses HTML5 Canvas APIs locally inside your browser, your files are processed in millseconds and never uploaded to any server, guaranteeing total privacy."
+      explanation={{
+        title: "Why Resize and Compress Images?",
+        content: "Images taken from smartphones or digital vanity cameras are typically high-resolution files containing millions of pixels, often sizing from 3MB to 15MB. While great for printing, these resolutions are excessive for screens. Resizing reduces the absolute dimensions (width and height in pixels), which drops the file size. Compression optimization, on the other hand, reduces file sizes by adjusting pixel coding standards. JPG and WebP support lossy compression, where small details are discarded to reduce size, and WebP offers superior compression ratios (often saving 30-50% more space than JPEG at the same visual quality)."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All image scaling and file compression are handled locally on your processor via HTML5 Canvas."
+      howItWorks="When you load an image, the tool reads it into a browser Image object. It creates an offscreen HTML5 <canvas> element matching your target dimensions. Using standard canvas drawing APIs, the browser scales the pixels. Finally, the canvas output is exported as a file blob using target quality rates (e.g., JPEG/WebP quality percentage)."
       howToUse={[
-        { title: "Upload Image", desc: "Drag & drop your file into the upload zone or browse your local directory." },
-        { title: "Configure Sizing", desc: "Select custom pixel widths/heights, toggle aspect ratio locks, or scale by percentage ratios." },
-        { title: "Compress Quality", desc: "For JPG/WebP formats, use the quality slider to reduce file size." },
-        { title: "Export Result", desc: "Click 'Process Image' to compile the canvas and download your optimized image." }
+        { title: "Upload Your Image", desc: "Drag and drop your PNG, JPG, or WebP image into the upload box, or click to browse local files." },
+        { title: "Configure Sizing Parameters", desc: "Adjust the width or height in pixels. Keep the 'Lock Aspect Ratio' checked to prevent visual stretching." },
+        { title: "Adjust Compression Quality", desc: "For JPG and WebP formats, adjust the quality slider. Lower percentages reduce file size significantly." },
+        { title: "Process and Download", desc: "Click the 'Process Image' button, preview the file size reduction, and download your optimized image." }
       ]}
       examples={[
-        { name: "Website Speed Optimizations", desc: "Convert heavy 5MB PNG screenshots into highly compressed 200KB WebP images for faster webpage load speeds." }
+        { name: "Website Load Optimization", desc: "Convert a heavy 4MB PNG screenshot into a lightweight 150KB WebP image to ensure quick loading times on standard mobile networks." },
+        { name: "Email and Form Attachment Checks", desc: "Resize an ultra-high resolution camera photograph to 1200px width to fit under 2MB attachment limits on registration portals." },
+        { name: "E-commerce Product Listings", desc: "Batch resize product photos to standard square ratios (e.g. 800x800 pixels) for clean, uniform catalog alignments." }
       ]}
       commonMistakes={[
         { title: "Upscaling blurry images", desc: "Resizing an image to dimensions larger than its original size. Sizing upwards results in pixelated, blurry details." }
       ]}
       faq={[
+        { q: "Are my images uploaded to any servers?", a: "No. Unlike other online converters, AlbedO Forge processes your files entirely inside your web browser memory. Your image file is read locally, drawn onto a local canvas, and exported. No third-party or server ever sees your files." },
+        { q: "What format should I convert to?", a: "Use WebP for modern website design to save bandwidth. Use JPG for photographs where slight loss of detail is acceptable. Use PNG if you need transparency layers or lossless compression." },
+        { q: "What is aspect ratio lock?", a: "Aspect ratio lock preserves the proportional relationship between the width and the height of the image. Disabling it allows you to stretch the image, which can make it look distorted." },
+        { q: "Why does resizing make my image blurry?", a: "Scaling an image down is generally clean. However, scaling an image up beyond its original dimensions forces the browser to invent pixels, resulting in blurriness and pixelation." },
         { q: "Do you support GIF resizing?", a: "This version supports static formats like PNG, JPG, and WebP. GIF animations require complex server-side frame splitting, which is outside our client-side scope." }
       ]}
+      relatedTools={['color-converter', 'qr-code-generator']}
     >
       <div className="space-y-6">
         

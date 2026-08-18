@@ -18,8 +18,8 @@ export default function Sitemap() {
     <div className="max-w-4xl mx-auto space-y-8 py-6">
       <SEO 
         title="Sitemap" 
-        description="A complete visual directory of all tools, pages, and categories available on AlbedO.3."
-        keywords={['sitemap', 'site directory', 'pages index', 'albedo3 tools links']}
+        description="A complete visual directory of all tools, pages, and categories available on AlbedO Forge."
+        keywords={['sitemap', 'site directory', 'pages index', 'albedoforge tools links']}
       />
 
       <div className="border-b border-gray-200 dark:border-gray-800 pb-4">
@@ -27,7 +27,7 @@ export default function Sitemap() {
           <Compass className="w-6 h-6 text-blue-500" /> HTML Sitemap
         </h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          A comprehensive directory index of all pages published on AlbedO.3.
+          A comprehensive directory index of all pages published on AlbedO Forge.
         </p>
       </div>
 

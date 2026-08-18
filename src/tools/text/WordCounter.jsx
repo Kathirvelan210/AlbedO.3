@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Text, Clipboard, Trash2, BookOpen, Clock, Sparkles } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function WordCounter() {
   const tool = TOOLS.find(t => t.id === 'word-counter');
@@ -50,6 +51,18 @@ export default function WordCounter() {
 
   const stats = getStats();
 
+  const lastTrackedText = useRef('');
+  useEffect(() => {
+    if (!text.trim()) return;
+    if (text === lastTrackedText.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'word-counter', action: 'analyze' });
+      lastTrackedText.current = text;
+    }, 2000); // 2s debounce
+    return () => clearTimeout(timer);
+  }, [text]);
+
   const handleCopy = () => {
     if (!text) return;
     navigator.clipboard.writeText(text);
@@ -62,31 +75,42 @@ export default function WordCounter() {
   };
 
   const loadSampleText = () => {
-    setText('AlbedO.3 is a privacy-first web utility toolkit. Every computation, conversion, and calculation occurs directly inside your computer browser memory, safeguarding your documents, keys, and passwords from the web. We believe in fast interfaces with zero authentication pop-ups.');
+    setText('AlbedO Forge is a privacy-first web utility toolkit. Every computation, conversion, and calculation occurs directly inside your computer browser memory, safeguarding your documents, keys, and passwords from the web. We believe in fast interfaces with zero authentication pop-ups.');
   };
 
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Your pasted content is calculated locally in client-side variables. No copy is written to local storage, cookies, or transmitted."
-      howItWorks="We load JavaScript Regex patterns to parse string sequences. Splitting sequences on whitespace matches individual word sets, while linebreaks, double returns, and punctuation marks match lines, paragraphs, and sentence segments."
+      intro="The AlbedO Forge Word & Text Counter is a professional browser-based text analyzer designed to help writers, editors, students, and SEO specialists measure text metrics in real-time. Whether you are drafting a tweet, writing an academic essay, optimization meta tags for a website, or evaluating the readability of a blog post, this tool provides instant insights. Simply type or paste your text into the editor. It evaluates word count, character count (including and excluding spaces), sentence count, line counts, paragraph totals, and estimates reading and speaking times. Processing happens locally in your browser session, keeping your sensitive documents, drafts, and notes secure."
+      explanation={{
+        title: "Why Use an Advanced Word and Character Counter?",
+        content: "Writing constraints are everywhere in the digital world. Search engines require meta descriptions to be under 160 characters to prevent truncation in search result pages, social networks enforce strict character limits, and academic journals specify tight word counts. An advanced counter does more than count spaces; it identifies how structures are formed. By distinguishing between character counts with and without spaces, it provides technical precision for character-based formatting, while sentence and paragraph metrics offer insights into document density and readability. Utilizing a browser-side counter ensures these checks can be run on corporate texts and sensitive drafts without security concerns."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All text analysis, character scoring, and duration estimates occur in browser memory, so none of your document drafts ever leave your device."
+      howItWorks="This utility analyzes your text using JavaScript regular expressions. It trims leading/trailing whitespace, and splits the string using space boundary patterns to calculate the word count. It evaluates linebreaks (\\n) for lines and paragraph blocks, and splits on period/exclamation marks for sentences. It also evaluates character lengths directly from string lengths."
       howToUse={[
-        { title: "Input Text", desc: "Paste your document or code content into the text area block, or load the demo." },
-        { title: "Read Metrics", desc: "View total words, character boundaries, sentences, lines, and reading durations in the top panel." },
-        { title: "Copy or Reset", desc: "Use the action toolbar to quickly copy the text or wipe the editor clean." }
+        { title: "Input Content", desc: "Type directly in the text editor or paste your document. You can also click 'Load Sample' to see how the layout updates." },
+        { title: "Review Real-Time Statistics", desc: "Observe the top status grid, which dynamically calculates words, characters, sentences, and lines as you modify the text." },
+        { title: "Check Time Estimates", desc: "Scroll slightly down to check the estimated Reading Time and Speaking Time based on standard verbal speeds." },
+        { title: "Copy or Clear Editor", desc: "Use the action buttons below the editor to copy the entire text to your clipboard or wipe the canvas clean." }
       ]}
       examples={[
-        { name: "Tweet Length Compliance", desc: "Verify if your promotional message satisfies Twitter's 280-character boundary limits." },
-        { name: "SEO Meta Descriptions", desc: "Verify if your search description is under the recommended 150-160 character ceiling." }
+        { name: "SEO Optimization", desc: "Ensure your website meta titles are under 60 characters and meta descriptions are between 120 and 160 characters for maximum search listing visibility." },
+        { name: "Social Media Drafting", desc: "Verify that your social posts satisfy network limits, such as LinkedIn updates or Twitter's 280-character posting limits." },
+        { name: "Essay and Academic Writing", desc: "Track word counts for essays, research abstracts, or journals that enforce strict minimum and maximum word count parameters." },
+        { name: "Speech & Presentation Timing", desc: "Input your presentation slides' script to estimate the total minutes required to deliver your speech at standard verbal speeds." }
       ]}
       commonMistakes={[
         { title: "Trailing Whitespace", desc: "Some basic counters double-count trailing tabs or spaces. Our parser strips boundaries before evaluations." },
         { title: "Hyphenated Words", desc: "Words like 'privacy-first' are evaluated as one word block. Review counts if text uses heavy hyphenation." }
       ]}
       faq={[
-        { q: "How is reading speed calculated?", a: "We assume an average adult reading velocity of 200 words per minute (WPM), rounding up to the nearest minute." },
-        { q: "Is there a character limit?", a: "No. The editor can easily handle books up to 500,000 characters without browser memory lags." }
+        { q: "How is the reading time estimated?", a: "Reading time is calculated using an average adult reading speed of 200 words per minute (WPM). The WPM value is divided into the total word count and rounded to the nearest minute." },
+        { q: "How is the speaking time estimated?", a: "Speaking time is calculated using an average verbal presentation speed of 130 words per minute (WPM), which is standard for public speeches and audiobooks." },
+        { q: "Does the counter include punctuation in the character count?", a: "Yes, the standard 'Chars (all)' count includes letters, numbers, spaces, tabs, and all punctuation marks. The 'Chars (no spc)' count excludes only space and tab characters." },
+        { q: "What is the text length limit?", a: "There is no functional length limit. The client-side script can parse books containing hundreds of thousands of words in milliseconds without causing any system lag." }
       ]}
+      relatedTools={['case-converter', 'lorem-ipsum-generator']}
     >
       <div className="space-y-6">
         

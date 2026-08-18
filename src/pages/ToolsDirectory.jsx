@@ -10,7 +10,7 @@ export default function ToolsDirectory() {
     <div className="space-y-8">
       <SEO 
         title="Tools Directory" 
-        description="Browse all available tools on AlbedO.3 by category. Easily search for GPA calculators, code formatters, and utility converters."
+        description="Browse all available tools on AlbedO Forge by category. Easily search for GPA calculators, code formatters, and utility converters."
         keywords={['all tools', 'tool index', 'directory', 'calculators', 'generators']}
       />
 
@@ -30,7 +30,7 @@ export default function ToolsDirectory() {
           All Utilities
         </h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-xl">
-          A listing of all interactive, client-side tools registered on AlbedO.3. Use the search on the home page or scroll below.
+          A listing of all interactive, client-side tools registered on AlbedO Forge. Use the search on the home page or scroll below.
         </p>
       </div>
 

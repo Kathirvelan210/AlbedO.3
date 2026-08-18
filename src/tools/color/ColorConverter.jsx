@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Palette, Clipboard, AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function ColorConverter() {
   const tool = TOOLS.find(t => t.id === 'color-converter');
@@ -139,7 +140,24 @@ export default function ColorConverter() {
     calculateContrast();
   }, [fgColor, bgColor]);
 
+  const lastTrackedHex = useRef('');
+  useEffect(() => {
+    lastTrackedHex.current = hexColor;
+  }, []);
+
+  useEffect(() => {
+    if (!colorFormats.rgb) return;
+    if (hexColor === lastTrackedHex.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'color-converter', action: 'convert' });
+      lastTrackedHex.current = hexColor;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [hexColor, colorFormats]);
+
   const handleCopy = (text, fieldName) => {
+    trackEvent('copy', { tool_id: 'color-converter', action: 'copy', format: fieldName });
     navigator.clipboard.writeText(text);
     setCopiedField(fieldName);
     setTimeout(() => setCopiedField(''), 2000);
@@ -148,22 +166,35 @@ export default function ColorConverter() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Colors and contrast scores are calculated in memory on your GPU and CPU. No images or color maps are transmitted."
-      howItWorks="We load math matrices converting red-green-blue (sRGB) levels into cylindrical HSL coordinates and sub-tractive CMYK margins. Relative luminance coefficients (0.2126, 0.7152, 0.0722) evaluate contrast ratios."
+      intro="The AlbedO Forge Color Converter & Contrast Checker is a premium browser tool designed for UI/UX designers, front-end developers, and accessibility managers. Color styling online requires converting between different formats like HEX, RGB, HSL, and CMYK to suit various design tools and CSS specifications. Furthermore, modern web design demands accessibility, requiring all text to have sufficient contrast against its background. This tool combines a multi-format color converter with a real-time Web Content Accessibility Guidelines (WCAG) contrast inspector, testing your foreground and background color pairings against AA and AAA rating criteria. It runs entirely locally on your machine, enabling you to build beautiful, compliant palettes privately."
+      explanation={{
+        title: "Understanding Color Formats and Contrast Ratios",
+        content: "Digital screens display colors by mixing Red, Green, and Blue light (RGB). HEX codes represent these values in hexadecimal format (e.g., #FFFFFF). HSL models colors by Hue (color angle on a 360-degree circle), Saturation (vibrancy percentage), and Lightness (brightness percentage), making it highly intuitive for design systems. CMYK represents Cyan, Magenta, Yellow, and Key (black) inks used in physical printing. Accessibility contrast is the visual luminance difference between text and its background. WCAG requires a contrast ratio of at least 4.5:1 for normal text under AA standards, and 7:1 under AAA standards. Large or bold text has a lower threshold (3:1 for AA and 4.5:1 for AAA) because larger letter strokes are easier to read."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All color translations and contrast calculations are processed client-side."
+      howItWorks="This utility calculates color transformations using mathematical conversions. For HSL, it scales RGB to decimals, finds the maximum/minimum range, and calculates saturation and hue angles. Contrast ratios are computed by calculating relative luminance values using standard WCAG weights (0.2126 for red, 0.7152 for green, and 0.0722 for blue) and solving the formula: (L1 + 0.05) / (L2 + 0.05)."
       howToUse={[
-        { title: "Convert Colors", desc: "Select a color using the color circle, or type a HEX value to export RGB, HSL, and CMYK formats." },
-        { title: "Check WCAG Contrast", desc: "Type in Foreground (Text) and Background colors. Review compliance metrics." },
-        { title: "Review Compliance", desc: "Check AA and AAA indicators for passing compliance guidelines." }
+        { title: "Select or Input Color", desc: "Use the color picker circle to select a visual shade, or type an exact HEX color code into the input field." },
+        { title: "Read Formats", desc: "Observe the converted values in HEX, RGB, HSL, and CMYK blocks. Click the copy icon to save any format instantly." },
+        { title: "Evaluate Contrast Ratio", desc: "Input your text color (Foreground) and background color in the Contrast Checker section." },
+        { title: "Review WCAG Compliance", desc: "Check the rating pills to verify if your combination passes AA or AAA standards for small and large text." }
       ]}
       examples={[
-        { name: "Button Text Contrast", desc: "Evaluate if placing white text on a blue background is readable and compliant with WCAG accessibility guidelines." }
+        { name: "Button Component Design", desc: "Input #FFFFFF as text color and #0055FF as background. The checker displays a 5.6:1 contrast ratio, indicating a Pass for AA standard normal text." },
+        { name: "Converting Design Palettes", desc: "Paste HEX codes from tools like Figma or Adobe XD, and convert them to HSL for writing clean, adjustable CSS variables." },
+        { name: "Evaluating Dark Mode Compliance", desc: "Test dark grey background tones against standard text colors to ensure night reading modes remain legible for visually impaired users." },
+        { name: "Print and Media Matching", desc: "Convert digital hex values to CMYK to match your web branding on physical banners, business cards, and merchandise." }
       ]}
       commonMistakes={[
         { title: "Ignoring Color Blindness", desc: "Relying on color alone to convey meaning. Ensure contrast ratios exceed 4.5:1 for accessibility." }
       ]}
       faq={[
-        { q: "What is Large Text?", a: "WCAG defines large text as size 18pt (24px) or larger, or size 14pt (18.67px) bold or larger." }
+        { q: "What is WCAG?", a: "WCAG stands for Web Content Accessibility Guidelines. It is the international standard for making web content accessible to users with visual, auditory, or cognitive disabilities." },
+        { q: "What is the difference between AA and AAA ratings?", a: "AA is the standard compliance target for most commercial websites (requiring a 4.5:1 contrast for normal text). AAA is a higher, stricter level of accessibility (requiring a 7:1 contrast) often required for government, educational, and medical sites." },
+        { q: "What is considered 'Large Text' under WCAG?", a: "Large text is defined as text that is 18pt (24px) or larger, or 14pt (18.67px) bold or larger, which has lower contrast requirements due to thicker stroke widths." },
+        { q: "Why do I need CMYK?", a: "CMYK is the color model used for physical ink printing. If you plan to print digital designs, converting RGB/HEX colors to CMYK helps ensure the printed colors match the screen appearance." }
       ]}
+      relatedTools={['image-resizer', 'qr-code-generator']}
     >
       <div className="space-y-8">
         

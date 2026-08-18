@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://albedo3.com/sitemap.xml
+Sitemap: https://albedo-forge.kathirvelan210.workers.dev/sitemap.xml

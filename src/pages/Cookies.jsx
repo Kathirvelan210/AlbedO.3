@@ -7,7 +7,7 @@ export default function Cookies() {
     <div className="max-w-3xl mx-auto space-y-8 py-6">
       <SEO 
         title="Cookie Statement" 
-        description="Learn about cookie storage on AlbedO.3. Read about third-party cookies, local storage preferences, and browser opt-out guidelines."
+        description="Learn about cookie storage on AlbedO Forge. Read about third-party cookies, local storage preferences, and browser opt-out guidelines."
         keywords={['cookie policy', 'tracking cookies', 'adsense cookies', 'local storage rules']}
       />
 
@@ -44,7 +44,7 @@ export default function Cookies() {
             To fund the operations of this free service, we plan to integrate Google AdSense to serve advertisements.
           </p>
           <p>
-            Google, as a third-party vendor, uses cookies to serve ads on our site. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to AlbedO.3 and/or other sites on the Internet.
+            Google, as a third-party vendor, uses cookies to serve ads on our site. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to AlbedO Forge and/or other sites on the Internet.
           </p>
           <p>
             Users may opt out of personalized advertising by visiting Google's Ad Settings or by using browser extensions that control trackers.

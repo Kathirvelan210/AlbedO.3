@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FileJson, Clipboard, Download, Trash2, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function JsonFormatter() {
   const tool = TOOLS.find(t => t.id === 'json-formatter');
@@ -15,7 +16,7 @@ export default function JsonFormatter() {
   const [copied, setCopied] = useState(false);
 
   const sampleJson = `{
-  "site": "AlbedO.3",
+  "site": "AlbedO Forge",
   "toolbox": true,
   "features": [
     "Privacy-first processing",
@@ -78,12 +79,30 @@ export default function JsonFormatter() {
     validateAndProcess(inputJson, size, 'format');
   };
 
+  const lastTrackedInput = useRef('');
+  useEffect(() => {
+    lastTrackedInput.current = inputJson;
+  }, []);
+
+  useEffect(() => {
+    if (status !== 'success' || !inputJson) return;
+    if (inputJson === lastTrackedInput.current) return;
+    
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'json-formatter', action: 'format' });
+      lastTrackedInput.current = inputJson;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [inputJson, status]);
+
   const handleMinify = () => {
+    trackEvent('tool_complete', { tool_id: 'json-formatter', action: 'minify' });
     validateAndProcess(inputJson, indentSize, 'minify');
   };
 
   const handleCopy = () => {
     if (!outputJson) return;
+    trackEvent('copy', { tool_id: 'json-formatter', action: 'copy' });
     navigator.clipboard.writeText(outputJson);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -91,10 +110,11 @@ export default function JsonFormatter() {
 
   const handleDownload = () => {
     if (!outputJson) return;
+    trackEvent('download', { tool_id: 'json-formatter', action: 'download', format: 'json' });
     const blob = new Blob([outputJson], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `albedo3-format-${Date.now()}.json`;
+    link.download = `albedoforge-format-${Date.now()}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -110,17 +130,25 @@ export default function JsonFormatter() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="JSON payloads are formatted inside standard web-assembly layers in memory. No network connection is opened or data transmitted."
-      howItWorks="We execute JavaScript's native string engine parsing arrays (`JSON.parse` and `JSON.stringify`). If strings fail, browser-native parser errors are captured and returned in real-time."
+      intro="The AlbedO Forge JSON Formatter & Validator is an essential browser-based tool for developers, data analysts, and system administrators looking to inspect, beautify, compress, and validate JSON payloads. JSON (JavaScript Object Notation) has become the standard for data exchange across APIs, configurations, and database stores, but its strict syntax can make it difficult to read and debug. This tool allows you to paste raw, minified, or malformed JSON and instantly convert it into a clean, human-readable structure with customizable indentation (2 spaces, 4 spaces, or tabs). Simultaneously, the built-in validator analyzes your input in real-time, highlighting exact syntax errors and line locations so you can fix them immediately."
+      explanation={{
+        title: "What is JSON Formatting and Validation?",
+        content: "JSON formatting (also known as pretty printing) is the process of taking a compressed or minified JSON string and adding indentation, line breaks, and whitespace to make it readable for human eyes. Validation, on the other hand, is the process of checking if the JSON string adheres to the strict official RFC 8259 syntax specifications. Unlike JavaScript objects, JSON requires all object keys and string values to be enclosed in double quotes, prohibits trailing commas after the last element in arrays or objects, and restricts values to specific types: strings, numbers, booleans, null, nested objects, or arrays. If any of these rules are violated, compilers and APIs will fail to parse the data."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for formatting or validation. All payloads are processed safely in your browser memory, ensuring your API keys, configuration variables, and data payloads remain fully private."
+      howItWorks="This tool parses the string input using JavaScript's native JSON.parse engine. If the parsing succeeds, it formats the data structure into a formatted string using JSON.stringify with the selected indentation level or in a minified state if chosen. If the input is invalid, the engine catches the exception and extracts the parser error details. We display this error message alongside the specific parsing issue to assist you in fixing syntax errors immediately."
       howToUse={[
-        { title: "Input Text", desc: "Paste your raw JSON text into the left text box, or click 'Load Sample'." },
-        { title: "Choose Indentation", desc: "Select 2 Spaces, 4 Spaces, or Tabs from the spacing options to auto-format." },
-        { title: "Optional Minify", desc: "Click the Minify button to strip all whitespace and compress JSON to a single line." },
-        { title: "Verify & Save", desc: "Inspect the validator banner. Copy output to clipboard or download it as a .json file." }
+        { title: "Paste or Load JSON", desc: "Paste your raw JSON text into the input field or click 'Load Sample' to populate mock data." },
+        { title: "Select Spacing Preferences", desc: "Choose between 2 Spaces, 4 Spaces, or Tabs from the spacing controls to dynamically update the output structure." },
+        { title: "Click Format or Minify", desc: "Use the Format button to beautify the structure, or the Minify button to strip all whitespace and compress it to a single line." },
+        { title: "Review Validator Output", desc: "Check the validation status banner. If there are syntax errors, review the red error details displaying the approximate line and token error." },
+        { title: "Copy or Download", desc: "Copy the formatted JSON to your clipboard or download it as a .json file directly to your computer." }
       ]}
       examples={[
-        { name: "API Payload Formatting", desc: "Clean up messy, single-line outputs returned from standard HTTP REST API endpoints." },
-        { name: "Config File Debugging", desc: "Paste your local .json files to verify keys, matching double-quotes, and catch trailing commas." }
+        { name: "Debugging API Responses", desc: "Beautify single-line JSON responses returned from HTTP requests or microservices, making it easy to trace nested keys and properties." },
+        { name: "Cleaning Configuration Files", desc: "Validate and format config files like package.json, tsconfig.json, or custom application settings to prevent syntax crashes." },
+        { name: "Database Document Inspection", desc: "Format documents exported from NoSQL databases like MongoDB or CouchDB to analyze values and array entries clearly." },
+        { name: "Minifying Data for Production", desc: "Compress large JSON schemas into a single line to reduce bandwidth consumption and payload size when transmitting data over network requests." }
       ]}
       commonMistakes={[
         { title: "Trailing Commas", desc: "JSON specifications do not allow commas after the last item in objects or arrays." },
@@ -128,9 +156,12 @@ export default function JsonFormatter() {
         { title: "Missing Curly Braces", desc: "Ensure opening braces '{' match closing braces '}' properly." }
       ]}
       faq={[
-        { q: "Why did my formatting fail?", a: "Check the syntax error banner. JSON requires strict typing rules that are different from standard JavaScript objects." },
-        { q: "Is there a file size limit?", a: "Browser memory handles files up to ~10MB smoothly. Beyond that, the browser tab may experience lag." }
+        { q: "What does this formatter do with invalid JSON?", a: "If the input JSON is invalid, the formatter stops and displays a clear red validation error banner. It highlights the syntax error details (e.g., 'Unexpected token' or 'Position number') to help you locate the issue." },
+        { q: "What is the difference between formatting and minifying?", a: "Formatting adds indentation, tabs, and line breaks to make JSON highly readable for humans. Minifying removes all unnecessary spaces, tabs, and newlines to compress the data, saving file size and bandwidth for network requests." },
+        { q: "Does the validator allow comments in JSON?", a: "No. The official JSON specification (RFC 8259) does not support comments (such as // or /* */). While some config loaders allow them, standard JSON parsers will throw a syntax error." },
+        { q: "Can I format very large JSON files?", a: "Yes, this browser tool handles payloads up to 10MB efficiently. For extremely large files, your browser's performance and rendering speeds might cause slight delays." }
       ]}
+      relatedTools={['base64-converter', 'uuid-generator', 'unix-timestamp-converter']}
     >
       <div className="space-y-6">
         {/* Controls Bar */}

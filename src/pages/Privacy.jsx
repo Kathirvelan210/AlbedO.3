@@ -8,7 +8,7 @@ export default function Privacy() {
     <div className="max-w-3xl mx-auto space-y-8 py-6">
       <SEO 
         title="Privacy Policy" 
-        description="Read the Privacy Policy of AlbedO.3 to understand how local browser processing and local storage keep your tool inputs 100% secure."
+        description="Read the Privacy Policy of AlbedO Forge to understand how local browser processing and local storage keep your tool inputs 100% secure."
         keywords={['privacy policy', 'data collection', 'local processing', 'cookies policy']}
       />
 
@@ -25,7 +25,7 @@ export default function Privacy() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-gray-950 dark:text-white font-mono">1. Our Core Principle: Privacy by Default</h2>
           <p>
-            AlbedO.3 is built as a serverless utility toolbox. Unlike traditional websites that upload your inputs, documents, or photos to backend servers for computation, AlbedO.3 processes your inputs entirely inside your local browser memory using pure client-side JavaScript.
+            AlbedO Forge is built as a serverless utility toolbox. Unlike traditional websites that upload your inputs, documents, or photos to backend servers for computation, AlbedO Forge processes your inputs entirely inside your local browser memory using pure client-side JavaScript.
           </p>
           <p>
             Your passwords, Wi-Fi credentials, JSON text structures, base64 strings, and uploaded images are never transmitted across the network, never logged, and never stored by our systems.
@@ -50,10 +50,10 @@ export default function Privacy() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-gray-955 dark:text-white font-mono">3. Advertising & Cookies (AdSense Readiness)</h2>
           <p>
-            AlbedO.3 is funded through non-intrusive banner advertisements. To support this model, we are preparing integration channels for Google AdSense.
+            AlbedO Forge is funded through non-intrusive banner advertisements. To support this model, we are preparing integration channels for Google AdSense.
           </p>
           <p>
-            Google AdSense may set cookies on your browser to serve advertisements based on your visits to AlbedO.3 and other sites on the Internet. These cookies allow Google to display personalized ads. You can opt out of personalized advertising by visiting Google's Ad Settings.
+            Google AdSense may set cookies on your browser to serve advertisements based on your visits to AlbedO Forge and other sites on the Internet. These cookies allow Google to display personalized ads. You can opt out of personalized advertising by visiting Google's Ad Settings.
           </p>
         </section>
 

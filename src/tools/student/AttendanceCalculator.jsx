@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { CalendarDays, AlertCircle, CheckCircle2, Info, RefreshCw } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function AttendanceCalculator() {
   const tool = TOOLS.find(t => t.id === 'attendance-calculator');
@@ -122,29 +123,55 @@ export default function AttendanceCalculator() {
     calculateAttendance();
   }, [conducted, attended, target]);
 
+  const lastTrackedInput = useRef('');
+  useEffect(() => {
+    lastTrackedInput.current = `${conducted}-${attended}-${target}`;
+  }, []);
+
+  useEffect(() => {
+    if (currentPct === 0 || errorMsg) return;
+    const inputString = `${conducted}-${attended}-${target}`;
+    if (inputString === lastTrackedInput.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'attendance-calculator', action: 'calculate' });
+      lastTrackedInput.current = inputString;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [conducted, attended, target, currentPct, errorMsg]);
+
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Attendance records and course parameters are analyzed entirely locally in your sandbox."
-      howItWorks="We model attendance ratios using algebraic inequalities. By projecting increments to the denominator (classes conducted) or both numerator and denominator (consecutively attended), we output skipper margins and shortage thresholds."
+      intro="The AlbedO Forge Attendance & Class Skipper Calculator is a smart student companion designed to help you monitor your class attendance ratios and make informed choices. Whether you are aiming to meet a strict university threshold (typically 75% or 80%) or trying to figure out how many consecutive lectures you can safely bunk without falling short, this calculator provides immediate, mathematically precise answers. Simply input the total number of classes held so far, the number of classes you attended, and your target percentage goal. The tool will instantly display your current attendance standing, your skip buffer, or the exact number of consecutive classes you must attend to restore your status."
+      explanation={{
+        title: "How is Attendance Percentage Calculated?",
+        content: "Attendance percentage is calculated by dividing the number of classes attended by the total number of classes conducted, then multiplying by 100. To find out if you can skip a class, the tool solves the inequality: (Attended) / (Conducted + x) >= Target. Here, 'x' represents the number of future classes you can skip while remaining above the threshold. Conversely, if your attendance is below the target, the tool solves: (Attended + y) / (Conducted + y) >= Target. In this case, 'y' represents the number of future classes you must attend consecutively, where each attendance increases both the numerator and the denominator, gradually raising your overall average."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All course logs and attendance statistics are calculated locally, maintaining your academic privacy."
+      howItWorks="The tool models attendance ratios through algebraic inequalities. It evaluates your current fraction (Attended / Conducted) against the Target decimal. It increments future conducted classes iteratively in loops to solve for the boundary where the attendance drops below (for skipping) or rises above (for attending) your target percentage."
       howToUse={[
-        { title: "Input Conducted Classes", desc: "Enter the total number of classes held for the subject so far." },
-        { title: "Input Attended Classes", desc: "Enter the number of sessions you were present for." },
-        { title: "Set Percentage Goal", desc: "Specify your institutional threshold, typically 75% or 80%." },
-        { title: "Read Skipper Advice", desc: "Instantly see your current score, and how many classes you can skip or must attend." }
+        { title: "Input Conducted Classes", desc: "Enter the total number of classes held for the course or subject so far." },
+        { title: "Input Attended Classes", desc: "Enter the number of classes you were present for. This value must be less than or equal to the conducted count." },
+        { title: "Set Your Target Goal", desc: "Define your university's minimum attendance threshold (typically 75% or 85%)." },
+        { title: "Analyze Live Results", desc: "Review the advice card to see if you can skip classes, or check the minimum classes you need to attend consecutively." }
       ]}
       examples={[
-        { name: "Checking Skipper Margin", desc: "You have 32 out of 40. Target is 75%. The tool shows you have 80% and can skip next 2 classes consecutively." },
-        { name: "Fixing Low Attendance Shortage", desc: "You have 20 out of 30 (66.7%). Target is 75%. The tool shows you must attend next 10 classes consecutively to reach 75%." }
+        { name: "Safe Bunking Margin", desc: "You have attended 32 out of 40 classes (80%). Your target is 75%. The tool shows that you can safely skip the next 2 classes consecutively while remaining at 76.2%." },
+        { name: "Recovering from Shortage", desc: "You have attended 15 out of 25 classes (60%). Your target is 75%. The tool calculates that you must attend the next 15 classes consecutively without missing to pull your score up to 75%." },
+        { name: "Semester Buffer Planning", desc: "Input your projected total semester classes (e.g. 90 classes) to calculate the maximum number of classes you can miss (e.g. 22 misses) to stay above 75%." }
       ]}
       commonMistakes={[
         { title: "Attended More Than Held", desc: "Entering a higher number of attended sessions than conducted classes. This will trigger a validation warning." },
         { title: "100% Attendance Target", desc: "Setting the target to 100% if you have missed even a single class. Mathematically, you can never reach 100% again since the denominator grows." }
       ]}
       faq={[
-        { q: "Does this account for medical leaves?", a: "Medical leaves only affect calculations if your university subtracts them from the conducted count. Adjust your conducted inputs accordingly." },
-        { q: "Is this calculation per subject?", a: "Yes. It is best to calculate attendance per subject to ensure you maintain thresholds across individual courses." }
+        { q: "What does 'consecutive classes to attend' mean?", a: "This is the minimum number of upcoming classes you must attend in a row, without missing any, to reach your target percentage. Missing a class during this recovery period will increase the number of classes required." },
+        { q: "Can I enter details for multiple subjects?", a: "Yes. Since the calculations occur locally in real-time, you can check your status for one subject, modify the values, and immediately calculate the status for another subject." },
+        { q: "How are public holidays or cancelled classes handled?", a: "Only classes that are officially conducted and require attendance should be counted. Do not include holidays, cancelled sessions, or officially exempted leaves in the 'Conducted' count." },
+        { q: "Why can't I reach a 100% target if I missed a class?", a: "If you have missed even a single class, your attendance can never reach exactly 100% again. Mathematically, the denominator (conducted) will always be larger than the numerator (attended), meaning 100% is impossible." }
       ]}
+      relatedTools={['cgpa-calculator', 'roadmap-generator']}
     >
       <div className="space-y-6">
         

@@ -2,9 +2,10 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Home as HomeIcon, Shield, BookOpen, ListOrdered, AlertTriangle, HelpCircle, LayoutGrid } from 'lucide-react';
 import { IconMap } from './Icons';
-import { getRelatedTools, CATEGORIES } from '../data/registry';
+import { getRelatedTools, CATEGORIES, TOOLS } from '../data/registry';
 import SEO from './SEO';
 import AdSlot from './AdSlot';
+import { trackEvent } from '../utils/analytics';
 
 export default function ToolPageLayout({
   tool,
@@ -14,16 +15,34 @@ export default function ToolPageLayout({
   examples = [],
   commonMistakes = [],
   faq = [],
+  intro,
+  explanation,
+  relatedTools = [],
   children
 }) {
   const { id, name, category, route, description, keywords } = tool;
   const cat = CATEGORIES[category];
-  const related = getRelatedTools(id, 3);
+  
+  // Resolve related tools
+  const related = relatedTools && relatedTools.length > 0
+    ? relatedTools.map(rId => TOOLS.find(t => t.id === rId)).filter(Boolean)
+    : getRelatedTools(id, 3);
 
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
+
+  // Track tool view in GA4
+  useEffect(() => {
+    if (tool && tool.id) {
+      trackEvent('tool_view', {
+        tool_id: tool.id,
+        tool_name: tool.name,
+        category: tool.category
+      });
+    }
+  }, [tool]);
 
   // Save tool to recently used in localStorage
   useEffect(() => {
@@ -44,6 +63,8 @@ export default function ToolPageLayout({
         description={description} 
         keywords={keywords}
         canonicalUrl={route}
+        faq={faq}
+        tool={tool}
       />
 
       {/* 1. Breadcrumbs */}
@@ -69,12 +90,12 @@ export default function ToolPageLayout({
       </nav>
 
       {/* 2. Title & 3. Introduction */}
-      <div className="border-b border-gray-200 dark:border-gray-800 pb-4 space-y-1">
+      <div className="border-b border-gray-200 dark:border-gray-800 pb-4 space-y-2">
         <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white font-mono">
           {name}
         </h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 max-w-2xl leading-relaxed">
-          {description}
+        <p className="text-sm text-gray-500 dark:text-gray-400 max-w-4xl leading-relaxed">
+          {intro || description}
         </p>
       </div>
 
@@ -94,7 +115,7 @@ export default function ToolPageLayout({
             <div className="space-y-1.5">
               <h4 className="text-sm font-bold text-blue-900 dark:text-blue-400">Privacy & Security Note</h4>
               <p className="text-xs text-blue-850 dark:text-blue-300 leading-relaxed">
-                {privacyNote || "This tool runs entirely in your web browser. No data, credentials, or texts are uploaded to any server. All computations occur on your local processor for absolute security and privacy."}
+                {privacyNote || "This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion."}
               </p>
             </div>
           </div>
@@ -106,6 +127,19 @@ export default function ToolPageLayout({
         </div>
       </div>
 
+      {/* Educational Explanation Section */}
+      {explanation && (
+        <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6 sm:p-8 space-y-4">
+          <h2 className="text-base md:text-lg font-bold text-gray-900 dark:text-white font-mono flex items-center gap-2">
+            <span className="w-1.5 h-6 bg-blue-500 rounded-full"></span>
+            {explanation.title}
+          </h2>
+          <p className="text-xs text-gray-550 dark:text-gray-400 leading-relaxed whitespace-pre-line">
+            {explanation.content}
+          </p>
+        </section>
+      )}
+
       {/* Explanatory Content Sections */}
       <div className="border-t border-gray-200 dark:border-gray-800 pt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
         
@@ -116,7 +150,7 @@ export default function ToolPageLayout({
               <BookOpen className="w-4 h-4 text-blue-500" />
               How It Works
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed whitespace-pre-line">
+            <p className="text-xs text-gray-550 dark:text-gray-400 leading-relaxed whitespace-pre-line">
               {howItWorks}
             </p>
           </div>
@@ -129,7 +163,7 @@ export default function ToolPageLayout({
               <ListOrdered className="w-4 h-4 text-emerald-500" />
               How to Use It
             </h3>
-            <ol className="space-y-2.5 list-decimal list-inside text-xs text-gray-500 dark:text-gray-400">
+            <ol className="space-y-2.5 list-decimal list-inside text-xs text-gray-550 dark:text-gray-400">
               {howToUse.map((step, idx) => (
                 <li key={idx} className="leading-relaxed">
                   <span className="font-semibold text-gray-700 dark:text-gray-300">{step.title}: </span>
@@ -188,7 +222,7 @@ export default function ToolPageLayout({
             {faq.map((item, idx) => (
               <div key={idx} className="space-y-1.5">
                 <h4 className="font-bold text-sm text-gray-900 dark:text-white">{item.q}</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{item.a}</p>
+                <p className="text-xs text-gray-550 dark:text-gray-400 leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>

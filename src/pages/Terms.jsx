@@ -7,7 +7,7 @@ export default function Terms() {
     <div className="max-w-3xl mx-auto space-y-8 py-6">
       <SEO 
         title="Terms of Service" 
-        description="Review the Terms of Service for AlbedO.3. Learn about acceptable use, license guidelines, and code disclaimer boundaries."
+        description="Review the Terms of Service for AlbedO Forge. Learn about acceptable use, license guidelines, and code disclaimer boundaries."
         keywords={['terms of service', 'user terms', 'acceptable use', 'legal disclaimer']}
       />
 
@@ -31,7 +31,7 @@ export default function Terms() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-gray-955 dark:text-white font-mono">2. License & Use</h2>
           <p>
-            AlbedO.3 grants you a personal, non-transferable, non-exclusive license to use the browser tools for your personal, educational, or commercial activities. You may:
+            AlbedO Forge grants you a personal, non-transferable, non-exclusive license to use the browser tools for your personal, educational, or commercial activities. You may:
           </p>
           <ul className="list-disc list-inside space-y-1 pl-4">
             <li>Generate QR codes for print media or digital networks.</li>

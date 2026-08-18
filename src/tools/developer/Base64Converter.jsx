@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Binary, Clipboard, Download, Trash2, ArrowLeftRight, AlertCircle } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function Base64Converter() {
   const tool = TOOLS.find(t => t.id === 'base64-converter');
@@ -60,8 +61,25 @@ export default function Base64Converter() {
     handleConvert();
   }, [inputText, mode]);
 
+  const lastTrackedInput = useRef('');
+  useEffect(() => {
+    lastTrackedInput.current = inputText;
+  }, []);
+
+  useEffect(() => {
+    if (!outputText || errorMsg) return;
+    if (inputText === lastTrackedInput.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'base64-converter', action: mode });
+      lastTrackedInput.current = inputText;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [inputText, outputText, errorMsg, mode]);
+
   const handleCopy = () => {
     if (!outputText) return;
+    trackEvent('copy', { tool_id: 'base64-converter', action: 'copy' });
     navigator.clipboard.writeText(outputText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -69,6 +87,7 @@ export default function Base64Converter() {
 
   const handleDownload = () => {
     if (!outputText) return;
+    trackEvent('download', { tool_id: 'base64-converter', action: 'download', format: 'txt' });
     const filename = mode === 'encode' ? 'base64-encoded.txt' : 'base64-decoded.txt';
     const blob = new Blob([outputText], { type: 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
@@ -93,26 +112,36 @@ export default function Base64Converter() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Encoding and decoding operations execute inside temporary JavaScript strings in memory. No inputs are transmitted or cached."
-      howItWorks="The encoder parses your string into binary UTF-8 bytes, and maps groups of 6 bits to standard Base64 characters (A-Z, a-z, 0-9, +, /) with '=' character padding. The decoder reverses this mapping."
+      intro="The AlbedO Forge Base64 Encoder & Decoder is a high-speed, secure web utility designed to translate plain text into Base64 format and decode encoded strings back to readable text. Base64 encoding is widely used in software development, web APIs, and email protocols to represent binary data in a safe, standard ASCII text format, preventing character corruption during transit. Whether you are formatting authorization headers (like Basic Auth credentials), safe-escaping special HTML characters, or parsing web strings, this local tool processes everything instantly. Since it runs client-side in your sandbox, you can decode private configuration variables, API keys, or authorization tokens without worrying about data leakage."
+      explanation={{
+        title: "What is Base64 Encoding and Decoding?",
+        content: "Base64 is a binary-to-text encoding scheme that represents binary data in an ASCII string format. It does this by dividing every three bytes (24 bits) of data into four 6-bit groups. Each 6-bit group is then mapped to one of 64 characters in the Base64 alphabet: uppercase letters (A-Z), lowercase letters (a-z), numerals (0-9), and the '+' and '/' symbols, with '=' used as padding at the end when the data length is not a multiple of 3 bytes. Base64 is not a form of encryption and provides zero security or data obfuscation; it is strictly an encoding mechanism used to ensure that data remains intact without modification when sent over systems that only support text transport protocols."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All encoding and decoding operations are completed instantly in memory, keeping your sensitive passwords and API payloads safe."
+      howItWorks="The encoder converts your text into a UTF-8 byte array. It groups these bytes into 24-bit chunks, divides them into four 6-bit index numbers, and references the standard Base64 character index table. If the bytes do not align, it pads the output with '=' signs. The decoder reverses the steps by parsing the Base64 index values, converting them back to 8-bit bytes, and compiling them into a readable UTF-8 string."
       howToUse={[
-        { title: "Select Operation", desc: "Toggle between 'Encode Text to Base64' and 'Decode Base64 to Text'." },
-        { title: "Input Content", desc: "Paste your raw text or base64 hash in the input box." },
-        { title: "Verify Warnings", desc: "If decoding a corrupt string, warning banners will guide you to fix formatting issues." },
-        { title: "Copy or Save", desc: "Use the action links to copy the result or download it as a raw text file." }
+        { title: "Select Operation Mode", desc: "Use the toggle buttons at the top to choose either 'Encode Text' or 'Decode Text'." },
+        { title: "Input Content", desc: "Type or paste your source text or Base64 string into the input text area." },
+        { title: "Monitor Real-Time Validation", desc: "When decoding, the tool validates the input. If it encounters invalid characters or bad padding lengths, it will display a warning banner." },
+        { title: "Copy or Download Result", desc: "Click the Copy button to place the processed output onto your clipboard, or click Download to save the result as a text file." }
       ]}
       examples={[
-        { name: "Web Header Keys", desc: "Encode basic API authorization details (e.g. username:password) for HTTP headers." },
-        { name: "Binary Code Escaping", desc: "Safely wrap code snippets containing quotes or HTML symbols in a simple ASCII representation." }
+        { name: "Basic Authorization Headers", desc: "Encode username and password combinations in the format 'username:password' to generate keys for HTTP header authorization fields." },
+        { name: "Safely Transferring HTML Snippets", desc: "Encode raw HTML or script tags into Base64 to safely transmit code inside database rows or API queries without triggering web firewall filters." },
+        { name: "Data URI Schemes", desc: "Convert short texts or small binary parameters into encoded strings for embedding in web page styles or configuration files." },
+        { name: "Parsing Legacy API Payloads", desc: "Decode encoded configuration payloads or log values returned by legacy email systems that transmit payloads via MIME." }
       ]}
       commonMistakes={[
         { title: "Corrupt Padding", desc: "Omitting the '=' padding signs at the end of decoded strings. Base64 strings must have lengths divisible by 4." },
         { title: "Non-Base64 Characters", desc: "Including whitespace, linebreaks, or system characters in your hashes. Clean the hashes before decoding." }
       ]}
       faq={[
-        { q: "Does this support image encoding?", a: "This version supports UTF-8 text sequences. Image-to-base64 converter layouts will be expanded in media updates." },
-        { q: "Is Base64 encryption?", a: "No. Base64 is an encoding system designed to transfer binary data over text protocols. Anyone can decode it instantly." }
+        { q: "Is Base64 secure for sensitive data?", a: "No. Base64 is not encryption. It is a standard encoding format, and anyone can decode a Base64 string back to plain text instantly. Do not use it as a substitute for cryptographic security." },
+        { q: "What does the '=' padding at the end mean?", a: "Base64 processes data in blocks of 24 bits (3 characters). If the final chunk of data is only 8 or 16 bits long, '=' padding characters are appended to the end to ensure the output string's length is a multiple of 4." },
+        { q: "What characters are valid in Base64?", a: "Valid characters include A-Z, a-z, 0-9, '+', and '/'. The padding character '=' is allowed only at the very end of the string. Whitespace or line breaks are ignored by most decoders but are cleaned by our tool." },
+        { q: "Why do I get a decoding warning?", a: "This happens if you attempt to decode a string that contains characters outside the Base64 alphabet or has incorrect padding length. Double-check that your input string hasn't been truncated." }
       ]}
+      relatedTools={['json-formatter', 'uuid-generator', 'unix-timestamp-converter']}
     >
       <div className="space-y-6">
         

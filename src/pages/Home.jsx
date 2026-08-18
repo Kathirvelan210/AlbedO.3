@@ -119,6 +119,7 @@ export default function Home() {
     'cgpa-calculator',
     'attendance-calculator',
     'password-generator',
+    'image-resizer',
     'base64-converter',
     'uuid-generator',
     'percentage-calculator',
@@ -133,7 +134,7 @@ export default function Home() {
   const faqs = [
     {
       q: "Are my tools calculations and inputs secure?",
-      a: "Yes. AlbedO.3 operates entirely inside your web browser. No data, files, texts, password options, or uploaded images are sent to our servers. Processing occurs instantly on your computer, making it 100% private."
+      a: "Yes. AlbedO Forge operates entirely inside your web browser. No data, files, texts, password options, or uploaded images are sent to our servers. Processing occurs instantly on your computer, making it 100% private."
     },
     {
       q: "Do I need to sign up or create an account?",
@@ -159,9 +160,9 @@ export default function Home() {
 
       {/* Hero Section */}
       <section className="text-center max-w-3xl mx-auto pt-6 pb-2 space-y-4 flex flex-col items-center">
-        <img src={logo} alt="AlbedO.3 Logo" className="w-20 h-20 rounded-full shadow-md object-cover border-2 border-blue-550/20 dark:border-blue-400/20 mb-1" />
+        <img src={logo} alt="AlbedO Forge Logo" className="w-20 h-20 rounded-full shadow-md object-cover border-2 border-blue-550/20 dark:border-blue-400/20 mb-1" />
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white font-mono">
-          AlbedO<span className="text-blue-500 font-sans font-medium">.3</span>
+          AlbedO<span className="text-blue-500 font-sans font-medium"> Forge</span>
         </h1>
         <p className="text-lg md:text-xl text-gray-650 dark:text-gray-400 font-medium">
           {SITE_TAGLINE}
@@ -286,7 +287,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why AlbedO.3 & Privacy Philosophy */}
+      {/* Why AlbedO Forge & Privacy Philosophy */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
         <div className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl space-y-3">
           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">

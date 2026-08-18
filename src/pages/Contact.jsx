@@ -38,8 +38,8 @@ export default function Contact() {
     <div className="max-w-xl mx-auto space-y-8 py-6">
       <SEO 
         title="Contact Us" 
-        description="Get in touch with the engineering team at AlbedO.3. Submit tool suggestions, report parsing bugs, or email support directly."
-        keywords={['contact albedo3', 'submit tools suggestions', 'support email', 'bug report']}
+        description="Get in touch with the engineering team at AlbedO Forge. Submit tool suggestions, report parsing bugs, or email support directly."
+        keywords={['contact albedoforge', 'submit tools suggestions', 'support email', 'bug report']}
       />
 
       <div className="border-b border-gray-200 dark:border-gray-800 pb-4">
@@ -59,7 +59,7 @@ export default function Contact() {
             <span>Message Demo Sent!</span>
           </div>
           <p className="text-xs text-emerald-700 dark:text-emerald-400 leading-relaxed">
-            Because AlbedO.3 V1 operates entirely serverless, this form serves as a front-end simulation. To reach our team directly, please send your email to: <a href={`mailto:${SUPPORT_EMAIL}`} className="underline font-mono font-bold text-emerald-800 dark:text-emerald-350">{SUPPORT_EMAIL}</a>.
+            Because AlbedO Forge V1 operates entirely serverless, this form serves as a front-end simulation. To reach our team directly, please send your email to: <a href={`mailto:${SUPPORT_EMAIL}`} className="underline font-mono font-bold text-emerald-800 dark:text-emerald-350">{SUPPORT_EMAIL}</a>.
           </p>
         </div>
       )}

@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { QrCode, Download, Copy, Printer, Check, Info } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function QrGenerator() {
   const tool = TOOLS.find(t => t.id === 'qr-code-generator');
@@ -11,8 +12,8 @@ export default function QrGenerator() {
   const [activeTab, setActiveTab] = useState('url');
   
   // Input fields state
-  const [url, setUrl] = useState('https://albedo3.com');
-  const [text, setText] = useState('Hello from AlbedO.3!');
+  const [url, setUrl] = useState('https://albedo-forge.kathirvelan210.workers.dev');
+  const [text, setText] = useState('Hello from AlbedO Forge!');
   
   const [wifiSsid, setWifiSsid] = useState('');
   const [wifiPassword, setWifiPassword] = useState('');
@@ -145,8 +146,33 @@ export default function QrGenerator() {
     size, fgColor, bgColor, margin
   ]);
 
+  // For debouncing GA4 tool_use event
+  const lastTrackedPayload = useRef('');
+  useEffect(() => {
+    try {
+      lastTrackedPayload.current = getPayload();
+    } catch (e) {}
+  }, []);
+
+  useEffect(() => {
+    if (!qrUrl) return;
+    try {
+      const payload = getPayload();
+      if (!payload || payload === lastTrackedPayload.current) return;
+      
+      const timer = setTimeout(() => {
+        trackEvent('tool_use', { tool_id: 'qr-code-generator', action: 'generate' });
+        lastTrackedPayload.current = payload;
+      }, 1500); // 1.5s debounce
+      return () => clearTimeout(timer);
+    } catch (e) {
+      // payload validation fails, ignore
+    }
+  }, [qrUrl, activeTab]);
+
   // Copy Data URL as PNG Image to Clipboard
   const handleCopy = async () => {
+    trackEvent('copy', { tool_id: 'qr-code-generator', action: 'copy' });
     try {
       const response = await fetch(qrUrl);
       const blob = await response.blob();
@@ -170,19 +196,21 @@ export default function QrGenerator() {
   };
 
   const handleDownloadPng = () => {
+    trackEvent('download', { tool_id: 'qr-code-generator', action: 'download', format: 'png' });
     const link = document.createElement('a');
     link.href = qrUrl;
-    link.download = `albedo3-qr-${activeTab}.png`;
+    link.download = `albedoforge-qr-${activeTab}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   const handleDownloadSvg = () => {
+    trackEvent('download', { tool_id: 'qr-code-generator', action: 'download', format: 'svg' });
     const blob = new Blob([qrSvg], { type: 'image/svg+xml' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `albedo3-qr-${activeTab}.svg`;
+    link.download = `albedoforge-qr-${activeTab}.svg`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -193,7 +221,7 @@ export default function QrGenerator() {
     printWindow.document.write(`
       <html>
         <head>
-          <title>Print QR Code - AlbedO.3</title>
+          <title>Print QR Code - AlbedO Forge</title>
           <style>
             body { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: system-ui; }
             img { max-width: 80%; height: auto; }
@@ -202,7 +230,7 @@ export default function QrGenerator() {
         </head>
         <body>
           <img src="${qrUrl}" />
-          <span>Generated securely on AlbedO.3</span>
+          <span>Generated securely on AlbedO Forge</span>
           <script>
             window.onload = function() { window.print(); window.close(); }
           </script>
@@ -226,17 +254,24 @@ export default function QrGenerator() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="QR code data is processed locally using pure javascript logic in your sandbox. Your entered content, passwords, or location coordinates are never sent to external servers."
-      howItWorks="The tool runs the open-source QR Code Matrix library inside the browser. It translates input strings into standard numerical bits, maps error-correction parameters, and draws a visual pixel grid on an HTML Canvas. This grid is instantly convertible to standard image files like PNG and vector SVG elements."
+      intro="The AlbedO Forge QR Code Generator is a versatile and private browser-based tool designed to let you create custom QR codes in seconds. Whether you need to share a website URL, distribute complex Wi-Fi credentials to guests, compile a contact-rich vCard digital business card, send pre-composed emails and WhatsApp messages, or broadcast location coordinates, this tool has you covered. It is perfect for developers, small business owners, and educators looking to connect physical assets to digital content seamlessly. Simply choose your target format, fill in the custom details, tweak visual elements like color and quiet zone padding, and download your high-quality PNG or SVG image immediately."
+      explanation={{
+        title: "What is a QR Code?",
+        content: "A Quick Response (QR) code is a two-dimensional matrix barcode first designed in 1994 for the automotive industry in Japan. Unlike standard vertical barcodes that only store data in one direction, QR codes encode information both horizontally and vertically, allowing them to contain up to hundreds of times more data. They are widely scanned by smartphones and dedicated scanners to instantly open links, trigger actions, or read text metadata without manual typing. By formatting different types of content (such as Wi-Fi networks, coordinates, and contact cards) into standardized text patterns, QR codes bridge the gap between physical materials and digital experiences."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for generating the QR code. All parameters, contact credentials, and coordinates remain strictly local to your browser session."
+      howItWorks="The generator operates entirely client-side using pure JavaScript. When you input text, URL, or structured parameters (like mailto or vCard), the code converts the input into a binary stream. It appends error-correction codewords using Reed-Solomon algorithms to ensure the code remains scannable even if slightly damaged. Finally, it maps the binary grid onto a canvas element, matching your resolution size, margin padding, and foreground/background colors."
       howToUse={[
-        { title: "Select Content Type", desc: "Choose the target format like URL, Wi-Fi credentials, or raw text using the tabs." },
-        { title: "Fill Details", desc: "Enter your connection parameters. You will see validation messages if formats are incorrect." },
-        { title: "Customize Visuals", desc: "Change the size slider, margin padding, and foreground/background colors using the color selectors." },
-        { title: "Export", desc: "Click Copy, Download PNG, Download SVG, or Print to output your generated QR code." }
+        { title: "Select Content Type", desc: "Choose the target format like URL, Wi-Fi credentials, or raw text using the tabs at the top of the interface." },
+        { title: "Enter Details", desc: "Fill in the input fields corresponding to your chosen tab. Validation messages will appear if format standards are not met." },
+        { title: "Customize Visual Design", desc: "Adjust the resolution size slider, set the quiet zone block margin, and select your foreground and background colors." },
+        { title: "Download or Print", desc: "Click Copy, Download PNG, Download SVG, or Print to output your generated QR code immediately." }
       ]}
       examples={[
-        { name: "Wi-Fi Access Sharing", desc: "Enter SSID network name and passcode. Share with guests so they can join your home network with a simple phone camera scan." },
-        { name: "Digital Business Card (vCard)", desc: "Export full name, mobile, and personal email. Great for placing on print resumes, portfolios, or displays." }
+        { name: "Wi-Fi Network Sharing", desc: "Enter your home or office SSID and password, then download the code. Guests can scan it with their smartphone camera to join your network instantly without typing complex keys." },
+        { name: "Digital Business Cards (vCard)", desc: "Create a contact QR code containing your name, email, phone number, and organization. Print it on business cards or resumes for instant scanning." },
+        { name: "Product Links & Promotional Material", desc: "Redirect users to online portfolios, app stores, restaurant menus, or feedback forms by encoding URLs onto posters, banners, and flyers." },
+        { name: "Event & Location Navigation", desc: "Encode exact GPS latitude and longitude coordinates, allowing guests to open Google Maps or Apple Maps directly to navigate to your event venue." }
       ]}
       commonMistakes={[
         { title: "Insufficient contrast", desc: "Choosing a background color that is too close to the foreground color. Test with camera scanning before printing." },
@@ -244,9 +279,12 @@ export default function QrGenerator() {
         { title: "Invalid Wi-Fi passcode", desc: "Typing the wrong network password. Since the calculations occur locally, we cannot verify if the SSID network is active." }
       ]}
       faq={[
-        { q: "Can I add a logo overlay in V1?", a: "To maintain library lightweight size and fast loads, the V1 tool generates clean standard matrices. Advanced image overlays will be introduced in subsequent updates." },
-        { q: "What is the maximum character limit?", a: "Standard QR Code Version 40 supports up to 4,296 alphanumeric characters. Keep texts concise to ensure clean scan matrix blocks." }
+        { q: "Do these QR codes expire?", a: "No. The generated QR codes are static, meaning the data is encoded directly into the grid pattern. As long as the destination URL or content is active, the QR code will work forever." },
+        { q: "Can I use these QR codes for commercial purposes?", a: "Yes, the QR codes generated by AlbedO Forge are standard-compliant and free of any royalty or licensing restrictions. You can use them on packaging, advertisements, and signs." },
+        { q: "What color combination should I use?", a: "Always ensure high contrast between the foreground and background colors. Dark foregrounds on light backgrounds scan most reliably. Light foregrounds on dark backgrounds may fail on older phone cameras." },
+        { q: "What is the quiet zone margin?", a: "The quiet zone is the blank border area surrounding the QR code. Scanners use this border to identify where the QR code starts and stops. A margin of 4 blocks is recommended for optimal scannability." }
       ]}
+      relatedTools={['password-generator', 'image-resizer', 'word-counter']}
     >
       <div className="space-y-6">
         {/* Tab Buttons */}
@@ -437,7 +475,7 @@ export default function QrGenerator() {
                     type="text"
                     value={vOrg}
                     onChange={(e) => setVOrg(e.target.value)}
-                    placeholder="AlbedO.3 Inc."
+                    placeholder="AlbedO Forge Inc."
                     className="input-field"
                   />
                 </div>
@@ -600,7 +638,7 @@ export default function QrGenerator() {
                 <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
                   <img
                     src={qrUrl}
-                    alt="Secure AlbedO.3 QR Code"
+                    alt="Secure AlbedO Forge QR Code"
                     className="w-[180px] h-[180px] object-contain"
                   />
                 </div>

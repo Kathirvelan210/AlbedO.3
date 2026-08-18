@@ -2,181 +2,181 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Core Pages -->
   <url>
-    <loc>https://albedo3.com/</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/</loc>
     <changefreq>daily</changefreq>
     <priority>1.00</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/about</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.50</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/contact</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.50</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/privacy</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/privacy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/terms</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/terms</loc>
     <changefreq>monthly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/cookies</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/cookies</loc>
     <changefreq>monthly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/disclaimer</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/disclaimer</loc>
     <changefreq>monthly</changefreq>
     <priority>0.30</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/sitemap</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/sitemap</loc>
     <changefreq>weekly</changefreq>
     <priority>0.50</priority>
   </url>
 
   <!-- Categories -->
   <url>
-    <loc>https://albedo3.com/tools/developer</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/developer</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/student</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/student</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/utility</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/utility</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/text</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/text</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/color</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/color</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/image</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/image</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/file</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/file</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/career</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/career</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
 
   <!-- Tool Routes -->
   <url>
-    <loc>https://albedo3.com/tools/qr-code-generator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/qr-code-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/developer/json-formatter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/developer/json-formatter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/developer/base64-converter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/developer/base64-converter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/developer/uuid-generator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/developer/uuid-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/developer/unix-timestamp-converter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/developer/unix-timestamp-converter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/student/cgpa-calculator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/student/cgpa-calculator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/student/attendance-calculator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/student/attendance-calculator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/utility/password-generator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/utility/password-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/text/word-counter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/text/word-counter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/text/case-converter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/text/case-converter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/text/lorem-ipsum-generator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/text/lorem-ipsum-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/color/color-converter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/color/color-converter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/utility/unit-converter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/utility/unit-converter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/utility/date-difference-calculator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/utility/date-difference-calculator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/utility/percentage-calculator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/utility/percentage-calculator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/image/image-resizer</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/image/image-resizer</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/file/csv-to-json-converter</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/file/csv-to-json-converter</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://albedo3.com/tools/career/roadmap-generator</loc>
+    <loc>https://albedo-forge.kathirvelan210.workers.dev/tools/career/roadmap-generator</loc>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
   </url>

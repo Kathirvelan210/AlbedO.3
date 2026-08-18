@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Calendar, Clipboard, Info } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function DateCalculator() {
   const tool = TOOLS.find(t => t.id === 'date-difference-calculator');
@@ -90,7 +91,24 @@ export default function DateCalculator() {
     }
   }, [startDate, endDate, dob, mode]);
 
+  const lastTrackedInput = useRef('');
+  useEffect(() => {
+    lastTrackedInput.current = mode === 'diff' ? `${startDate}-${endDate}` : dob;
+  }, []);
+
+  useEffect(() => {
+    const inputString = mode === 'diff' ? `${startDate}-${endDate}` : dob;
+    if (inputString === lastTrackedInput.current) return;
+
+    const timer = setTimeout(() => {
+      trackEvent('tool_use', { tool_id: 'date-difference-calculator', action: mode });
+      lastTrackedInput.current = inputString;
+    }, 1500); // 1.5s debounce
+    return () => clearTimeout(timer);
+  }, [startDate, endDate, dob, mode]);
+
   const handleCopy = () => {
+    trackEvent('copy', { tool_id: 'date-difference-calculator', action: 'copy', mode });
     let copyText = '';
     if (mode === 'diff') {
       copyText = `Difference: ${diffResult.years} years, ${diffResult.months} months, ${diffResult.days} days (Total: ${diffResult.totalDays} days)`;
@@ -105,22 +123,34 @@ export default function DateCalculator() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Dates inputs are analyzed locally in browser JS thread. Your birthday details are never saved or uploaded."
-      howItWorks="We load standard UTC milliseconds offsets, calculating year bounds and leap years. Monthly grids evaluate variable day counts (28, 29, 30, 31) depending on calendar months."
+      intro="The AlbedO Forge Date Difference & Age Calculator is an offline-ready calendar utility designed to perform precise time interval calculations. Calculating durations between dates or finding your exact age down to the day can be complex due to the varying number of days in months and the cycle of leap years. This tool simplifies the process by providing two distinct modes: 'Date Difference', which computes the exact distance (in years, months, days, and total elapsed days) between any two dates, and 'Age Calculator', which determines your current age, the day of the week you were born, and the exact count of days remaining until your next birthday. All computations run in-browser, keeping your personal dates fully secure."
+      explanation={{
+        title: "How are Date Differences and Ages Evaluated?",
+        content: "Date calculations require stepping through chronological boundaries while adjusting for irregular intervals. Unlike standard metric units, time intervals vary: a year can be 365 or 366 days (leap years occur every four years for years divisible by 4, except for century years not divisible by 400), and months range from 28 to 31 days. To find the difference, the algorithm calculates the difference in years, adjusts for months, and then determines the remaining days. If the day of the end date is less than the day of the start date, the algorithm borrows days from the preceding month, using the specific day count of that calendar month to ensure absolute mathematical precision."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. All date adjustments and age calculations occur locally, keeping your dates and birth dates private."
+      howItWorks="This utility parses input date strings into JavaScript Date objects. It calculates differences by subtracting year, month, and day components individually. If differences are negative, it dynamically borrows days based on the number of days in the preceding month. It also calculates next birthday milestones by creating a target Date for the upcoming birth anniversary and measuring the millisecond offset from the current local date."
       howToUse={[
-        { title: "Choose Mode", desc: "Select 'Date Difference' to compare two dates or 'Age Calculator' to check your current age." },
-        { title: "Input Dates", desc: "Select dates from the calendar dropdown inputs." },
-        { title: "Inspect outputs", desc: "View results in years, months, and days, along with a copy trigger." }
+        { title: "Select Operation Mode", desc: "Toggle between 'Calculate Date Difference' to compare two dates or 'Age Calculator' to analyze a birthdate." },
+        { title: "Input Calendar Dates", desc: "Use the interactive date picker elements to select your Start Date and End Date (or your Birthdate)." },
+        { title: "Review Computed Output", desc: "Observe the breakdown of years, months, and days, along with auxiliary stats like total elapsed days or days until your next birthday." },
+        { title: "Copy Results", desc: "Click the Copy button to immediately save the formatted date summary text onto your clipboard." }
       ]}
       examples={[
-        { name: "Checking Project Duration", desc: "Input your contract start and delivery dates to see exactly how many days are available." }
+        { name: "Project Timeline Auditing", desc: "Input your contract kickoff date and target launch deadline to see the exact number of calendar days and months available for development." },
+        { name: "Personal Age Auditing", desc: "Input your date of birth to check your exact age in years, months, and days, the weekday of your birth, and countdown details for your next birthday." },
+        { name: "Warranty and Subscription Tracking", desc: "Compare today's date against a product purchase date to calculate exactly how much warranty time has elapsed." }
       ]}
       commonMistakes={[
         { title: "Reverse chronologies", desc: "Selecting a start date that is after the end date. The tool auto-corrects by evaluating absolute time differences." }
       ]}
       faq={[
-        { q: "Does this account for leap years?", a: "Yes. Leap years containing 366 days are correctly factored in by JavaScript's native Date object constructor." }
+        { q: "Does this calculator account for leap years?", a: "Yes. The algorithm handles leap years containing 366 days automatically. It evaluates leap years based on the standard Gregorian calendar rules." },
+        { q: "How does the tool handle negative date inputs?", a: "If you select a start date that occurs after the end date, the tool automatically swaps them or evaluates the absolute difference, preventing negative years or days." },
+        { q: "What calendar system is used?", a: "The tool uses the standard Gregorian calendar system, which is the internationally accepted civil calendar." },
+        { q: "Can I calculate historic dates?", a: "Yes, you can calculate dates spanning back centuries. However, keep in mind that Gregorian calendar shifts occurred historically in different years across countries, which may affect historic accuracy." }
       ]}
+      relatedTools={['unit-converter', 'percentage-calculator', 'password-generator']}
     >
       <div className="space-y-6">
         

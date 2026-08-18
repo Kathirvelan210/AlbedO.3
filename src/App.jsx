@@ -13,6 +13,7 @@ import Terms from './pages/Terms';
 import Cookies from './pages/Cookies';
 import Disclaimer from './pages/Disclaimer';
 import Sitemap from './pages/Sitemap';
+import NotFound from './pages/NotFound';
 
 // Lazy Loaded individual tools for bundle code splitting
 const QrGenerator = lazy(() => import('./tools/utility/QrGenerator'));
@@ -83,7 +84,7 @@ export default function App() {
             <Route path="/tools/career/roadmap-generator" element={<RoadmapGenerator />} />
 
             {/* Fallback route */}
-            <Route path="*" element={<Home />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </Layout>

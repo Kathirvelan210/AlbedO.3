@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Clipboard, RefreshCw, CheckCircle2, Info } from 'lucide-react';
 import ToolPageLayout from '../../components/ToolPageLayout';
 import { TOOLS } from '../../data/registry';
+import { trackEvent } from '../../utils/analytics';
 
 export default function PasswordGenerator() {
   const tool = TOOLS.find(t => t.id === 'password-generator');
@@ -106,8 +107,14 @@ export default function PasswordGenerator() {
     generatePassword();
   }, [length, includeUpper, includeLower, includeNumbers, includeSymbols, excludeSimilar]);
 
+  const handleGenerateFresh = () => {
+    trackEvent('tool_complete', { tool_id: 'password-generator', action: 'generate' });
+    generatePassword();
+  };
+
   const handleCopy = () => {
     if (!password) return;
+    trackEvent('copy', { tool_id: 'password-generator', action: 'copy' });
     navigator.clipboard.writeText(password);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -116,26 +123,36 @@ export default function PasswordGenerator() {
   return (
     <ToolPageLayout
       tool={tool}
-      privacyNote="Passwords are generated locally on your processor using standard cryptographic crypt-random buffers. No combinations are sent across the net."
-      howItWorks="We load standard browser `crypto.getRandomValues` array indices. This ensures high-entropy random character picks that cannot be modeled or guessed by typical pseudorandom formulas."
+      intro="The AlbedO Forge Password Generator is a high-security, browser-based cryptographic utility engineered to generate random, high-entropy passwords. In an age of frequent database leaks and advanced dictionary attacks, relying on simple passwords or common phrases is a significant risk. This tool gives you complete control over your credential strength, allowing you to choose lengths up to 64 characters, toggle specific character pools (uppercase, lowercase, numbers, symbols), exclude confusingly similar characters, and view real-time strength indicators. Since the generation uses standard Web Crypto interfaces locally on your machine, no passwords are sent over the network, ensuring absolute confidentiality."
+      explanation={{
+        title: "How Does Cryptographically Secure Password Generation Work?",
+        content: "Standard random number generators (like Math.random in JavaScript) are pseudorandom, meaning their outputs are determined by mathematical formulas that can be predicted by attackers if they discover the starting seed value. Cryptographically Secure Pseudo-Random Number Generators (CSPRNGs), such as the Web Crypto API's window.crypto.getRandomValues, collect hardware-based system noise and hardware states to generate true, unpredictable entropy. The security of a password is measured in bits of entropy, which represents the number of guesses a brute-force algorithm would have to make. A password with 80+ bits of entropy is practically impossible to crack with modern computational power."
+      }}
+      privacyNote="This tool processes your input directly in your browser. Your data does not need to be uploaded to an AlbedO Forge server for the calculation/conversion. The generator runs completely offline, computing random arrays in your local sandbox."
+      howItWorks="This utility calls the browser-native crypto.getRandomValues Web Crypto API to generate high-entropy bytes. It maps these bytes into a unified character pool matching your selected checkboxes. It handles character exclusion lists and builds a randomized sequence. It then scores the output using entropy formulas."
       howToUse={[
-        { title: "Select Options", desc: "Choose whether to include uppercase, lowercase, numbers, and symbols." },
-        { title: "Set Character Count", desc: "Use the length slider to set a password size (recommended size is 16+ characters)." },
-        { title: "Avoid Ambiguity", desc: "Enable 'Exclude Similar Characters' if you are printing/writing passwords manually." },
-        { title: "Verify Entropy & Copy", desc: "Observe the security strength indicator and copy the generated credentials." }
+        { title: "Define Password Length", desc: "Use the slider to adjust the length of your password. We recommend at least 16 characters for critical accounts." },
+        { title: "Toggle Character Sets", desc: "Select which character pools to include: uppercase letters, lowercase letters, numbers, and special symbols." },
+        { title: "Apply Special Filters", desc: "Optionally check 'Exclude Similar Characters' (like o, O, 0, i, I, l, 1) to make the password easy to read when typed manually." },
+        { title: "Inspect Strength and Export", desc: "Check the color-coded strength meter (Weak, Medium, Strong) and click Copy to transfer the password directly to your clipboard." }
       ]}
       examples={[
-        { name: "Server Root Passwords", desc: "Generate a 32-character complex password containing symbols, numbers, and case mixes for absolute security." },
-        { name: "Wi-Fi Router Password", desc: "Select numbers and uppercase/lowercase letters with a size of 16 characters. Exclude similar characters to prevent guest typos." }
+        { name: "Superuser & Root Accounts", desc: "Configure a 32-character password with all sets enabled to lock down critical cloud servers, Linux instances, or admin dashboards." },
+        { name: "Wi-Fi Network Security", desc: "Generate a 20-character combination using letters and numbers, excluding similar characters, so guests can type the Wi-Fi key without confusion." },
+        { name: "API Integration Tokens", desc: "Generate 64-character uppercase and lowercase strings to act as secure bearer tokens or secret keys between microservices." },
+        { name: "Primary Email Accounts", desc: "Create a memorable yet highly random 16-character credential to secure your central email account, preventing recovery exploits." }
       ]}
       commonMistakes={[
         { title: "Password Length Too Small", desc: "Using lengths below 12 characters. Modern brute-force GPU rigs can exhaust shorter combinations quickly." },
         { title: "Omitting Symbols", desc: "Leaving out special characters. Mixing character pools raises the search space (entropy) significantly." }
       ]}
       faq={[
-        { q: "Is this tool safe to use online?", a: "Yes. The entire code runs within your local sandbox. Because AlbedO.3 has no server-side connection for this tool, your keys never touch the web." },
-        { q: "What is entropy?", a: "Entropy is a measure of randomness. Passwords with entropy scores above 60 bits are considered safe against standard dictionary scans." }
+        { q: "Is it safe to generate passwords on this website?", a: "Yes. The entire code runs within your local sandbox. Because AlbedO Forge has no server-side connection for this tool, your keys never touch the web." },
+        { q: "What makes a password strong?", a: "Password strength is determined by length and character diversity. A 16-character password containing a mix of symbols, numbers, and mixed-case letters has far higher complexity than a 25-character password containing only dictionary words." },
+        { q: "Why should I exclude similar characters?", a: "Characters like 'i', 'I', 'l', 'L', '1', 'o', 'O', and '0' look nearly identical in many standard system fonts. Excluding them prevents typing mistakes when you need to read the password from a screen and enter it manually." },
+        { q: "What is CSPRNG?", a: "CSPRNG stands for Cryptographically Secure Pseudo-Random Number Generator. Unlike normal random number engines, CSPRNGs utilize high-quality system entropy sources, making their generated outputs mathematically unpredictable." }
       ]}
+      relatedTools={['unit-converter', 'date-difference-calculator', 'percentage-calculator']}
     >
       <div className="space-y-6">
         
@@ -150,7 +167,7 @@ export default function PasswordGenerator() {
               className="input-field font-mono text-sm tracking-wide bg-gray-50 dark:bg-gray-950/60 font-semibold select-all"
             />
             <button
-              onClick={generatePassword}
+              onClick={handleGenerateFresh}
               className="btn-secondary px-3"
               title="Regenerate"
             >
